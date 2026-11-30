@@ -1,0 +1,162 @@
+[
+  {
+    "id": "eof",
+    "title": "EOF 循环",
+    "desc": "正常 EOF 返回 false；无效格式或越界仍终止程序。与初始模板共用输入状态。",
+    "sigs": [
+      "bool try_read_int(int *out);",
+      "bool try_read_ll(long long *out);",
+      "bool try_read_double(double *out);",
+      "bool try_read_char(char *out);",
+      "bool try_read_word(char *s, size_t capacity);"
+    ],
+    "example": "int x;\nwhile (try_read_int(&x))\n    printf(\"%d\\n\", x);",
+    "test": "int x; assert(try_read_int(&x) && x == 7); assert(!try_read_int(&x));",
+    "input": "7"
+  },
+  {
+    "id": "line",
+    "title": "整行与原始字符",
+    "desc": "read_line 读取下一完整行，保留真实空行；read_rest 保留本行前导空白。不要与 scanf、getchar、fgets 混用。容量包含结尾 NUL。",
+    "sigs": [
+      "void skip_line(void);",
+      "void read_line(char *s, size_t capacity);",
+      "bool try_read_line(char *s, size_t capacity);",
+      "void read_rest(char *s, size_t capacity);",
+      "bool try_read_rest(char *s, size_t capacity);",
+      "char read_char_raw(void);",
+      "bool try_read_char_raw(char *out);"
+    ],
+    "example": "int n = read_int();\nchar s[100];\nread_line(s, 100);",
+    "test": "char s[20]; int n=read_int(); assert(n==3); read_line(s,20); assert(!strcmp(s,\"\")); read_rest(s,20); assert(!strcmp(s,\"hello\")); assert(!try_read_line(s,20));",
+    "input": "3 unused\r\n\r\nhello\n"
+  },
+  {
+    "id": "scalar",
+    "title": "标量输出",
+    "desc": "end 为后缀，浮点 digits 为小数位数（0 至 100）。",
+    "sigs": [
+      "void print_int(int value, const char *end);",
+      "void print_ll(long long value, const char *end);",
+      "void print_double(double value, int digits, const char *end);",
+      "void print_char(char value, const char *end);",
+      "void print_text(const char *value, const char *end);"
+    ],
+    "example": "print_double(3.14, 2, \"\\n\");",
+    "test": "print_int(3, \"\\n\");",
+    "output": "3\n"
+  },
+  {
+    "id": "fill",
+    "title": "数组填充与复制",
+    "desc": "capacity 为目标数组元素容量；源数组至少有 n 个有效元素。复制支持重叠。",
+    "sigs": [
+      "void fill_ints(int *a, int n, int value, size_t capacity);",
+      "void copy_ints(int *dest, const int *src, int n, size_t capacity);",
+      "void fill_lls(long long *a, int n, long long value, size_t capacity);",
+      "void copy_lls(long long *dest, const long long *src, int n, size_t capacity);",
+      "void fill_doubles(double *a, int n, double value, size_t capacity);",
+      "void copy_doubles(double *dest, const double *src, int n, size_t capacity);"
+    ],
+    "example": "int a[100], b[100];\nfill_ints(a, 10, 1, 100);\ncopy_ints(b, a, 10, 100);",
+    "test": "int a_int[3], b_int[3]; fill_ints(a_int,3,2,3); copy_ints(b_int,a_int,3,3); assert(b_int[2]==2);\nlong long a_ll[3], b_ll[3]; fill_lls(a_ll,3,2,3); copy_lls(b_ll,a_ll,3,3); assert(b_ll[2]==2);\ndouble a_double[3], b_double[3]; fill_doubles(a_double,3,2,3); copy_doubles(b_double,a_double,3,3); assert(b_double[2]==2);"
+  },
+  {
+    "id": "sum",
+    "title": "数组求和",
+    "desc": "整数版本返回 long long；累加过程不得溢出。浮点输入必须有限。空数组返回 0。",
+    "sigs": [
+      "long long sum_ints(const int *a, int n);",
+      "long long sum_lls(const long long *a, int n);",
+      "double sum_doubles(const double *a, int n);"
+    ],
+    "example": "int a[] = {1, 2, 3};\nlong long s = sum_ints(a, 3);",
+    "test": "int a_int[]={1,2,3}; assert(sum_ints(a_int,3)==6);\nlong long a_ll[]={1,2,3}; assert(sum_lls(a_ll,3)==6);\ndouble a_double[]={1,2,3}; assert(sum_doubles(a_double,3)==6);"
+  },
+  {
+    "id": "extreme",
+    "title": "数组极值与下标",
+    "desc": "非空数组；浮点输入必须有限。argmin/argmax 返回首次出现的下标。",
+    "sigs": [
+      "int min_ints(const int *a, int n);",
+      "int max_ints(const int *a, int n);",
+      "int argmin_ints(const int *a, int n);",
+      "int argmax_ints(const int *a, int n);",
+      "long long min_lls(const long long *a, int n);",
+      "long long max_lls(const long long *a, int n);",
+      "int argmin_lls(const long long *a, int n);",
+      "int argmax_lls(const long long *a, int n);",
+      "double min_doubles(const double *a, int n);",
+      "double max_doubles(const double *a, int n);",
+      "int argmin_doubles(const double *a, int n);",
+      "int argmax_doubles(const double *a, int n);"
+    ],
+    "example": "int a[] = {5, 2, 5};\nint p = argmax_ints(a, 3);",
+    "test": "int a_int[]={5,2,5}; assert(min_ints(a_int,3)==2 && max_ints(a_int,3)==5 && argmin_ints(a_int,3)==1 && argmax_ints(a_int,3)==0);\nlong long a_ll[]={5,2,5}; assert(min_lls(a_ll,3)==2 && max_lls(a_ll,3)==5 && argmin_lls(a_ll,3)==1 && argmax_lls(a_ll,3)==0);\ndouble a_double[]={5,2,5}; assert(min_doubles(a_double,3)==2 && max_doubles(a_double,3)==5 && argmin_doubles(a_double,3)==1 && argmax_doubles(a_double,3)==0);"
+  },
+  {
+    "id": "sort",
+    "title": "数组排序",
+    "desc": "原地排序；默认升序，desc 降序。浮点输入必须有限。比较器与函数一起复制。",
+    "sigs": [
+      "void sort_ints(int *a, int n);",
+      "void sort_ints_desc(int *a, int n);",
+      "void sort_lls(long long *a, int n);",
+      "void sort_lls_desc(long long *a, int n);",
+      "void sort_doubles(double *a, int n);",
+      "void sort_doubles_desc(double *a, int n);"
+    ],
+    "example": "sort_ints(a, n);",
+    "test": "int a_int[]={3,1,2}; sort_ints(a_int,3); assert(a_int[0]==1); sort_ints_desc(a_int,3); assert(a_int[0]==3);\nlong long a_ll[]={3,1,2}; sort_lls(a_ll,3); assert(a_ll[0]==1); sort_lls_desc(a_ll,3); assert(a_ll[0]==3);\ndouble a_double[]={3,1,2}; sort_doubles(a_double,3); assert(a_double[0]==1); sort_doubles_desc(a_double,3); assert(a_double[0]==3);"
+  },
+  {
+    "id": "search",
+    "title": "有序数组查找",
+    "desc": "升序数组；lower 返回首个 >= key 的位置，upper 返回首个 > key 的位置，不存在返回 n。binary 返回首次匹配或 -1。浮点比较为精确比较，不含 NaN。",
+    "sigs": [
+      "int lower_bound_ints(const int *a, int n, int key);",
+      "int upper_bound_ints(const int *a, int n, int key);",
+      "int binary_search_ints(const int *a, int n, int key);",
+      "int lower_bound_lls(const long long *a, int n, long long key);",
+      "int upper_bound_lls(const long long *a, int n, long long key);",
+      "int binary_search_lls(const long long *a, int n, long long key);",
+      "int lower_bound_doubles(const double *a, int n, double key);",
+      "int upper_bound_doubles(const double *a, int n, double key);",
+      "int binary_search_doubles(const double *a, int n, double key);"
+    ],
+    "example": "int a[] = {1, 3, 3, 5};\nint p = binary_search_ints(a, 4, 3);",
+    "test": "int a_int[]={1,3,3,5}; assert(lower_bound_ints(a_int,4,3)==1 && upper_bound_ints(a_int,4,3)==3 && binary_search_ints(a_int,4,3)==1 && binary_search_ints(a_int,4,4)==-1);\nlong long a_ll[]={1,3,3,5}; assert(lower_bound_lls(a_ll,4,3)==1 && upper_bound_lls(a_ll,4,3)==3 && binary_search_lls(a_ll,4,3)==1 && binary_search_lls(a_ll,4,4)==-1);\ndouble a_double[]={1,3,3,5}; assert(lower_bound_doubles(a_double,4,3)==1 && upper_bound_doubles(a_double,4,3)==3 && binary_search_doubles(a_double,4,3)==1 && binary_search_doubles(a_double,4,4)==-1);"
+  },
+  {
+    "id": "prefix",
+    "title": "前缀和",
+    "desc": "原版整数前缀和。prefix 容量至少 n+1；区间为左闭右开 [begin,end)，end 不超过原数组长度。",
+    "sigs": [
+      "void build_prefix_ints(const int *a, int n, long long *prefix, size_t capacity);",
+      "long long prefix_range_sum(const long long *prefix, int begin, int end);"
+    ],
+    "example": "int a[] = {1, 2, 3};\nlong long p[4];\nbuild_prefix_ints(a, 3, p, 4);\nlong long s = prefix_range_sum(p, 1, 3);",
+    "test": "int a[]={1,2,3}; long long p[4]; build_prefix_ints(a,3,p,4); assert(prefix_range_sum(p,1,3)==5);"
+  },
+  {
+    "id": "dfs",
+    "title": "算法框架：全排列",
+    "desc": "典型实现：枚举 0 至 n-1 的全排列。修改候选、终止条件、剪枝与结果处理。n 不超过 100，实际规模应远小于容量。多组数据须重置 used。",
+    "sigs": [
+      "void dfs(int depth);"
+    ],
+    "example": "n = 3;\nmemset(used, 0, sizeof used);\ndfs(0);",
+    "test": "n=3; dfs(0);",
+    "output": "0 1 2\n0 2 1\n1 0 2\n1 2 0\n2 0 1\n2 1 0\n"
+  },
+  {
+    "id": "bfs",
+    "title": "算法框架：地图最短路",
+    "desc": "典型实现：0 可通行，非零为障碍；起点终点必须位于地图内。修改状态、相邻点与通行条件。不可达返回 -1。",
+    "sigs": [
+      "int bfs(int a[100][100], int n, int m, Point start, Point goal);"
+    ],
+    "example": "int a[100][100] = {{0}};\nint d = bfs(a, 3, 3, (Point){0,0}, (Point){2,2});",
+    "test": "int a[100][100]={{0}}; assert(bfs(a,3,3,(Point){0,0},(Point){2,2})==4); a[0][1]=a[1][0]=1; assert(bfs(a,3,3,(Point){0,0},(Point){2,2})==-1);"
+  }
+]
