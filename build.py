@@ -28,7 +28,7 @@ BROWN="#9a6138"
 MUTED="#596b7b"
 TEMPLATE_TITLE=TEMPLATE["title"]
 TITLE="C 语言考试手册"
-SUBTITLE="修复审查版 · 手动板子"
+SUBTITLE="v1.0.1 · 手动板子"
 INTRO="面向熟悉 C 语言的使用者。以初始模板开始答题，按需复制板子；所有程序设计、测试和提交由使用者完成。"
 CONVENTIONS=[
     "C99；下标从 0 开始，n 为有效元素数量，capacity 为元素容量（字符串含 NUL）。",
@@ -36,6 +36,7 @@ CONVENTIONS=[
     "数值读取遵循 scanf 规则，调用者保证输入可表示且符合题意。read_line 跳过前导空白；精确保留当前行内容请用 read_rest。",
     "断言检查调用条件，NDEBUG 会禁用断言。不得在断言中执行必须完成的操作；输入失败、内存分配失败与必要容量保护使用显式判断。",
     "板子放在 main 之前，先定义后调用。可自由选择复制范围，辅助函数需一起复制；若复制多个板子出现重复定义，自行保留一份。",
+    "部分 PDF 阅读器复制时会丢失行首缩进，可在编辑器中重新格式化；复制后请检查源码。",
     "改编自 Annouimo《C语言考试工具包》v0.7.0；已修改。正文 CC BY 4.0，代码 MIT-0。"
 ]
 QUICK_DATA=json.loads((ROOT/"quick.json").read_text(encoding="utf-8"))

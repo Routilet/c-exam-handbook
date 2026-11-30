@@ -1,4 +1,4 @@
-name: Withdraw defective handbook release
+name: Publish handbook
 on:
   push:
     branches: [main]
@@ -6,15 +6,30 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: handbook-release
+  cancel-in-progress: false
 jobs:
-  withdraw:
+  release:
     runs-on: ubuntu-latest
     steps:
-      - name: Withdraw v1.0.0 from recommended releases
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk fonts-dejavu-core gcc poppler-utils
+      - run: pip install -r requirements.txt
+      - run: python build.py
+      - run: python test.py
+      - name: Publish validated PDF
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
-          if gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release edit v1.0.0 --prerelease --title "v1.0.0 (已撤回 / withdrawn)" --notes "此版存在 PDF 源码复制错乱及浮点负零输出问题，请勿使用。修复版须经实际阅读器复制验收后另行发布。"
+          version=$(head -n1 RELEASE_NOTES.md | sed 's/^# //')
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "Release already exists; not overwriting."
+            exit 0
           fi
+          cp dist/handbook-preview.pdf "dist/c-exam-handbook-$version.pdf"
+          gh release create "$version" "dist/c-exam-handbook-$version.pdf" --target "$GITHUB_SHA" --title "C 语言考试手册 $version" --notes-file RELEASE_NOTES.md --latest
