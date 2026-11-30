@@ -2,7 +2,7 @@ bool has_token(void) {
     int c;
     do c = getchar(); while (isspace(c));
     if (c == EOF) {
-        if (ferror(stdin)) io_fail("input error");
+        if (ferror(stdin)) exit(1);
         return false;
     }
     ungetc(c, stdin);

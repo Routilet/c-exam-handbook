@@ -3,7 +3,9 @@ bool used[100];
 
 void dfs(int depth) {
     if (depth == n) {
-        print_ints(path, n, " ", "\n");
+        for (int i = 0; i < n; ++i)
+            printf("%s%d", i ? " " : "", path[i]);
+        putchar('\n');
         return;
     }
     for (int i = 0; i < n; ++i) {

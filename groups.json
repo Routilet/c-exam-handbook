@@ -1,5 +1,31 @@
 [
   {
+    "id": "read_arrays",
+    "title": "数组输入",
+    "desc": "按元素读取 n 项，目标数组容量至少为 n；依赖初始模板的数值读取。",
+    "sigs": [
+      "void read_ints(int *a, int n, size_t capacity);",
+      "void read_lls(long long *a, int n, size_t capacity);",
+      "void read_doubles(double *a, int n, size_t capacity);"
+    ],
+    "example": "int a[100];\nread_ints(a, 3, 100);",
+    "test": "int a[3]; long long b[2]; double c[2]; read_ints(a,3,3); read_lls(b,2,2); read_doubles(c,2,2); assert(a[2]==3 && b[1]==5 && c[1]==7.5);",
+    "input": "1 2 3 4 5 6.5 7.5"
+  },
+  {
+    "id": "print_arrays",
+    "title": "数组输出",
+    "desc": "separator 为元素间分隔符，end 为末尾字符串；digits 为非负小数位数。空数组只输出 end。",
+    "sigs": [
+      "void print_ints(const int *a, int n, const char *separator, const char *end);",
+      "void print_lls(const long long *a, int n, const char *separator, const char *end);",
+      "void print_doubles(const double *a, int n, int digits, const char *separator, const char *end);"
+    ],
+    "example": "int a[] = {1, 2, 3};\nprint_ints(a, 3, \" \", \"\\n\");",
+    "test": "int a[]={1,2,3}; long long b[]={4,5}; double c[]={1.5,2}; print_ints(a,3,\" \",\"\\n\"); print_lls(b,2,\",\",\"\\n\"); print_doubles(c,2,2,\" \",\"\\n\");",
+    "output": "1 2 3\n4,5\n1.50 2.00\n"
+  },
+  {
     "id": "eof",
     "title": "EOF 循环",
     "desc": "正常 EOF 返回 false；读取失败时终止程序。数值读取遵循 scanf 规则，须由使用者保证输入格式正确、数值可表示。",
@@ -17,18 +43,17 @@
   {
     "id": "line",
     "title": "整行与原始字符",
-    "desc": "read_line 读取下一完整行，保留真实空行；read_rest 保留本行前导空白。不要与 scanf、getchar、fgets 混用。容量包含结尾 NUL。",
+    "desc": "skip_line 丢弃当前行剩余内容；read_rest 保留行首空格和真实空行，消费行末；try_read_line 跳过前导空白，与默认 read_line 同义，正常 EOF 返回 false。raw 保留原始字符。容量包含 NUL。",
     "sigs": [
       "void skip_line(void);",
-      "void read_line(char *s, size_t capacity);",
       "bool try_read_line(char *s, size_t capacity);",
       "void read_rest(char *s, size_t capacity);",
       "bool try_read_rest(char *s, size_t capacity);",
       "char read_char_raw(void);",
       "bool try_read_char_raw(char *out);"
     ],
-    "example": "int n = read_int();\nchar s[100];\nread_line(s, 100);",
-    "test": "char s[20]; int n=read_int(); assert(n==3); read_line(s,20); assert(!strcmp(s,\"\")); read_rest(s,20); assert(!strcmp(s,\"hello\")); assert(!try_read_line(s,20));",
+    "example": "char s[100];\nint n = read_int();\nskip_line();\nread_rest(s, 100);",
+    "test": "char s[20]; int n=read_int(); assert(n==3); skip_line(); read_rest(s,20); assert(!strcmp(s,\"\")); read_rest(s,20); assert(!strcmp(s,\"hello\")); assert(!try_read_line(s,20));",
     "input": "3 unused\r\n\r\nhello\n"
   },
   {
@@ -418,7 +443,7 @@
       "Permutation permutation_new(int n, int r);",
       "bool permutation_next(Permutation *it);"
     ],
-    "example": "Combination it = combination_new(5, 2);\nwhile (combination_next(&it))\n    print_ints(it.indices, it.r, \" \", \"\\n\");",
+    "example": "Combination it = combination_new(5, 2);\nwhile (combination_next(&it)) {\n    for (int i = 0; i < it.r; ++i)\n        printf(\"%s%d\", i ? \" \" : \"\", it.indices[i]);\n    putchar('\\n');\n}",
     "test": "Combination c=combination_new(4,2); int k=0; while(combination_next(&c))++k; assert(k==6); Permutation p=permutation_new(4,2); k=0; while(permutation_next(&p))++k; assert(k==12);"
   },
   {
