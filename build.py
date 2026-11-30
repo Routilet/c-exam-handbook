@@ -28,7 +28,7 @@ BROWN="#9a6138"
 MUTED="#596b7b"
 TEMPLATE_TITLE=TEMPLATE["title"]
 TITLE="C 语言考试手册"
-SUBTITLE="v1.0.0 · 手动板子"
+SUBTITLE="修复审查版 · 手动板子"
 INTRO="面向熟悉 C 语言的使用者。以初始模板开始答题，按需复制板子；所有程序设计、测试和提交由使用者完成。"
 CONVENTIONS=[
     "C99；下标从 0 开始，n 为有效元素数量，capacity 为元素容量（字符串含 NUL）。",
@@ -138,13 +138,19 @@ def build():
             text(M,y,label,size,color,"CJKBold")
             if src:link(W-M-52,y,"查看源码",src,BROWN,9)
             y-=space
-        def code_line(line,y,size=9.2):
-            if pdfmetrics.stringWidth(line,"Code",size)>WIDTH:
-                raise ValueError("Code line too wide: "+line)
-            x=M
-            for category,value in token_runs(line):
-                text(x,y,value,size,DESIGN["codeColors"][category],"Code")
-                x+=pdfmetrics.stringWidth(value,"Code",size)
+        def source_block(lines,y,leading,size=9.2):
+            # Draw one continuous text object, not independently positioned
+            # syntax tokens. Selection order must match source order.
+            obj=c.beginText(M,y)
+            obj.setFont("Code",size)
+            obj.setFillColor(HexColor(INK))
+            obj.setLeading(leading)
+            for line in lines:
+                if pdfmetrics.stringWidth(line,"Code",size)>WIDTH:
+                    raise ValueError("Code line too wide: "+line)
+                obj.textLine(line)
+            c.drawText(obj)
+
         # One-page directory: quick-reference categories and grouped reference/source links.
         c.bookmarkPage("toc");c.addOutlineEntry("目录","toc",0,False)
         text(M,H-45,TITLE,23,CHAPTER,"CJKBold")
@@ -319,8 +325,7 @@ def build():
                                 if pos+k<len(lines) and not lines[pos+k].strip()]
                     if candidates:count=candidates[-1]
                 first=y
-                for i,line in enumerate(lines[pos:pos+count]):
-                    code_line(line,y-i*leading,9.2)
+                source_block(lines[pos:pos+count],y,leading,9.2)
                 last=y-(count-1)*leading
                 report[ident].append([page,H-first-11,H-last+4])
                 pos+=count;y=last-32

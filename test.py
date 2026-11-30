@@ -32,6 +32,17 @@ for page in {v[0] for regions in layout.values() for v in regions}:
     regions=sorted([v for rr in layout.values() for v in rr if v[0]==page],key=lambda v:v[1])
     parts=[p.get_text(clip=pymupdf.Rect(0,a,p.rect.width,b)) for _,a,b in regions]
     assert norm(p.get_text())==norm("\n".join(parts)), "Non-code selectable text on source page"
+    # Independent extraction engines and reading orders must agree on
+    # complete source lines; PyMuPDF alone missed a real reader defect.
+    for mode in ("-raw","-layout"):
+        r=subprocess.run(["pdftotext",mode,"-f",str(page+1),"-l",str(page+1),
+                          str(ROOT/"dist/handbook-preview.pdf"),"-"],
+                         capture_output=True,text=True,check=True)
+        assert norm(r.stdout)==norm("\n".join(parts)), (mode,page+1,r.stdout)
+    spans=[l["spans"] for b in p.get_text("dict")["blocks"]
+           if "lines" in b for l in b["lines"]]
+    assert all(len(v)==1 for v in spans), ("Fragmented source line",page+1)
+
 base=template[:template.index("int main(void)")]
 for p in doc:
     s=p.get_text()
@@ -60,7 +71,7 @@ def run(code,body="",input="",expected=None,fail=False):
         if expected is not None:assert r.stdout==expected,r
 run(base)
 run(base,'int x=read_int(); print_int(x," "); print_text("ok","\\n");',"8","8 ok\n")
-run(base+extract("read_arrays")+extract("print_arrays"),'int a[3]; read_ints(a,3,3); print_ints(a,3," ","\\n");',"1 2 3\n","1 2 3\n")
+run(base+extract("read_arrays")+extract("double_io")+extract("print_arrays"),'int a[3]; read_ints(a,3,3); print_ints(a,3," ","\\n");',"1 2 3\n","1 2 3\n")
 run(base+extract("ll_io")+extract("double_io")+extract("string_io")+extract("char_io"),'long long a=read_ll(); double b=read_double(); char s[20]; read_word(s,20); char c=read_char(); assert(a==9223372036854775807LL && b==1.5 && !strcmp(s,"abc") && c==\'Z\');',"9223372036854775807 1.5 abc Z")
 run(base+extract("read_arrays"),"int a[2]; read_ints(a,3,2);","1 2 3",fail=True)
 run(base,"read_int();","abc",fail=True)

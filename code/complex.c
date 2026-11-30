@@ -35,5 +35,6 @@ double complex_abs(Complex z) {
 
 void complex_print(Complex z, int digits, const char *end) {
     assert(digits >= 0);
-    printf("%.*f %.*f%s", digits, z.re, digits, z.im, end);
+    print_double(z.re, digits, " ");
+    print_double(z.im, digits, end);
 }
