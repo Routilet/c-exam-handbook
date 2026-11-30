@@ -148,7 +148,15 @@ def build():
             for line in lines:
                 if pdfmetrics.stringWidth(line,"Code",size)>WIDTH:
                     raise ValueError("Code line too wide: "+line)
-                obj.textLine(line)
+                if line:
+                    # ActualText is the literal Unicode source line, including
+                    # leading ASCII spaces. Keep one span per line for selection.
+                    actual="FEFF"+line.encode("utf-16-be").hex().upper()
+                    obj._code.append("/Span << /ActualText <"+actual+"> >> BDC")
+                    obj.textLine(line)
+                    obj._code.append("EMC")
+                else:
+                    obj.textLine(line)
             c.drawText(obj)
 
         # One-page directory: quick-reference categories and grouped reference/source links.

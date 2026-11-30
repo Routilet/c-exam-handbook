@@ -8,7 +8,7 @@ groups=json.loads((ROOT/"groups.json").read_text())
 doc=pymupdf.open(ROOT/"dist/handbook-preview.pdf")
 layout=json.loads((ROOT/"dist/layout.json").read_text())
 def norm(s):
-    return "\n".join(l.strip() for l in s.splitlines() if l.strip())
+    return "\n".join(l for l in s.splitlines() if l.strip())
 outlines={title:p-1 for _,title,p in doc.get_toc()}
 titles={"template":"初始模板",**{g["id"]:g["title"] for g in groups}}
 def extract(ident):
@@ -26,6 +26,7 @@ def extract(ident):
 template=extract("template")
 assert len(layout["template"])==1, "Template must fit one source page"
 assert len(norm(template).splitlines()) == 17
+assert "\n    int x;\n    if (scanf" in template, "Missing indentation"
 # All source-page text must be accounted for by extracted code regions.
 for page in {v[0] for regions in layout.values() for v in regions}:
     p=doc[page]
@@ -34,8 +35,8 @@ for page in {v[0] for regions in layout.values() for v in regions}:
     assert norm(p.get_text())==norm("\n".join(parts)), "Non-code selectable text on source page"
     # Independent extraction engines and reading orders must agree on
     # complete source lines; PyMuPDF alone missed a real reader defect.
-    for mode in ("-raw","-layout"):
-        r=subprocess.run(["pdftotext",mode,"-f",str(page+1),"-l",str(page+1),
+    for mode in ("-raw","-layout",None):
+        r=subprocess.run(["pdftotext",*([mode] if mode else []),"-f",str(page+1),"-l",str(page+1),
                           str(ROOT/"dist/handbook-preview.pdf"),"-"],
                          capture_output=True,text=True,check=True)
         assert norm(r.stdout)==norm("\n".join(parts)), (mode,page+1,r.stdout)
