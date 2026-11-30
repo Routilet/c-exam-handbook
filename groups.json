@@ -47,6 +47,20 @@
     "output": "3\n"
   },
   {
+    "id": "construct",
+    "title": "数组构造",
+    "desc": "values 从已有数组复制，显式传入 count 和 capacity；range 为左闭右开区间，step 非零。容量不足终止。",
+    "sigs": [
+      "int values_ints(int *destination, const int *values, size_t count, size_t capacity);",
+      "int range_ints(int *destination, int first, int stop, int step, size_t capacity);",
+      "int values_lls(long long *destination, const long long *items, size_t count, size_t capacity);",
+      "int range_lls(long long *destination, long long first, long long stop, long long step, size_t capacity);",
+      "int values_doubles(double *destination, const double *items, size_t count, size_t capacity);"
+    ],
+    "example": "int a[10];\nint n = range_ints(a, 1, 6, 2, 10);",
+    "test": "int a[10]; assert(range_ints(a,1,6,2,10)==3 && a[2]==5); long long b[2]; assert(range_lls(b,5,1,-2,2)==2 && b[1]==3); double c[2]; assert(values_doubles(c,(double[]){1.5,2.5},2,2)==2 && c[1]==2.5);"
+  },
+  {
     "id": "fill",
     "title": "数组填充与复制",
     "desc": "capacity 为目标数组元素容量；源数组至少有 n 个有效元素。复制支持重叠。",
@@ -60,6 +74,19 @@
     ],
     "example": "int a[100], b[100];\nfill_ints(a, 10, 1, 100);\ncopy_ints(b, a, 10, 100);",
     "test": "int a_int[3], b_int[3]; fill_ints(a_int,3,2,3); copy_ints(b_int,a_int,3,3); assert(b_int[2]==2);\nlong long a_ll[3], b_ll[3]; fill_lls(a_ll,3,2,3); copy_lls(b_ll,a_ll,3,3); assert(b_ll[2]==2);\ndouble a_double[3], b_double[3]; fill_doubles(a_double,3,2,3); copy_doubles(b_double,a_double,3,3); assert(b_double[2]==2);"
+  },
+  {
+    "id": "reverse",
+    "title": "交换与反转",
+    "desc": "原地修改数组；调用者保证下标有效。",
+    "sigs": [
+      "void swap_ints(int *array, int i, int j);",
+      "void reverse_ints(int *array, int n);",
+      "void reverse_lls(long long *a,int n);",
+      "void reverse_doubles(double *a,int n);"
+    ],
+    "example": "swap_ints(a, 0, 1);\nreverse_ints(a, n);",
+    "test": "int a[]={1,2,3}; swap_ints(a,0,1); reverse_ints(a,3); assert(a[0]==3 && a[2]==2); long long b[]={1,2}; reverse_lls(b,2); assert(b[0]==2); double c[]={1,2}; reverse_doubles(c,2); assert(c[0]==2);"
   },
   {
     "id": "sum",
@@ -95,93 +122,6 @@
     "test": "int a_int[]={5,2,5}; assert(min_ints(a_int,3)==2 && max_ints(a_int,3)==5 && argmin_ints(a_int,3)==1 && argmax_ints(a_int,3)==0);\nlong long a_ll[]={5,2,5}; assert(min_lls(a_ll,3)==2 && max_lls(a_ll,3)==5 && argmin_lls(a_ll,3)==1 && argmax_lls(a_ll,3)==0);\ndouble a_double[]={5,2,5}; assert(min_doubles(a_double,3)==2 && max_doubles(a_double,3)==5 && argmin_doubles(a_double,3)==1 && argmax_doubles(a_double,3)==0);"
   },
   {
-    "id": "sort",
-    "title": "数组排序",
-    "desc": "原地排序；默认升序，desc 降序。浮点输入必须有限。比较器与函数一起复制。",
-    "sigs": [
-      "void sort_ints(int *a, int n);",
-      "void sort_ints_desc(int *a, int n);",
-      "void sort_lls(long long *a, int n);",
-      "void sort_lls_desc(long long *a, int n);",
-      "void sort_doubles(double *a, int n);",
-      "void sort_doubles_desc(double *a, int n);"
-    ],
-    "example": "sort_ints(a, n);",
-    "test": "int a_int[]={3,1,2}; sort_ints(a_int,3); assert(a_int[0]==1); sort_ints_desc(a_int,3); assert(a_int[0]==3);\nlong long a_ll[]={3,1,2}; sort_lls(a_ll,3); assert(a_ll[0]==1); sort_lls_desc(a_ll,3); assert(a_ll[0]==3);\ndouble a_double[]={3,1,2}; sort_doubles(a_double,3); assert(a_double[0]==1); sort_doubles_desc(a_double,3); assert(a_double[0]==3);"
-  },
-  {
-    "id": "search",
-    "title": "有序数组查找",
-    "desc": "升序数组；lower 返回首个 >= key 的位置，upper 返回首个 > key 的位置，不存在返回 n。binary 返回首次匹配或 -1。浮点比较为精确比较，不含 NaN。",
-    "sigs": [
-      "int lower_bound_ints(const int *a, int n, int key);",
-      "int upper_bound_ints(const int *a, int n, int key);",
-      "int binary_search_ints(const int *a, int n, int key);",
-      "int lower_bound_lls(const long long *a, int n, long long key);",
-      "int upper_bound_lls(const long long *a, int n, long long key);",
-      "int binary_search_lls(const long long *a, int n, long long key);",
-      "int lower_bound_doubles(const double *a, int n, double key);",
-      "int upper_bound_doubles(const double *a, int n, double key);",
-      "int binary_search_doubles(const double *a, int n, double key);"
-    ],
-    "example": "int a[] = {1, 3, 3, 5};\nint p = binary_search_ints(a, 4, 3);",
-    "test": "int a_int[]={1,3,3,5}; assert(lower_bound_ints(a_int,4,3)==1 && upper_bound_ints(a_int,4,3)==3 && binary_search_ints(a_int,4,3)==1 && binary_search_ints(a_int,4,4)==-1);\nlong long a_ll[]={1,3,3,5}; assert(lower_bound_lls(a_ll,4,3)==1 && upper_bound_lls(a_ll,4,3)==3 && binary_search_lls(a_ll,4,3)==1 && binary_search_lls(a_ll,4,4)==-1);\ndouble a_double[]={1,3,3,5}; assert(lower_bound_doubles(a_double,4,3)==1 && upper_bound_doubles(a_double,4,3)==3 && binary_search_doubles(a_double,4,3)==1 && binary_search_doubles(a_double,4,4)==-1);"
-  },
-  {
-    "id": "prefix",
-    "title": "前缀和",
-    "desc": "原版整数前缀和。prefix 容量至少 n+1；区间为左闭右开 [begin,end)，end 不超过原数组长度。",
-    "sigs": [
-      "void build_prefix_ints(const int *a, int n, long long *prefix, size_t capacity);",
-      "long long prefix_range_sum(const long long *prefix, int begin, int end);"
-    ],
-    "example": "int a[] = {1, 2, 3};\nlong long p[4];\nbuild_prefix_ints(a, 3, p, 4);\nlong long s = prefix_range_sum(p, 1, 3);",
-    "test": "int a[]={1,2,3}; long long p[4]; build_prefix_ints(a,3,p,4); assert(prefix_range_sum(p,1,3)==5);"
-  },
-  {
-    "id": "construct",
-    "title": "数组构造",
-    "desc": "values 从已有数组复制，显式传入 count 和 capacity；range 为左闭右开区间，step 非零。容量不足终止。",
-    "sigs": [
-      "int values_ints(int *destination, const int *values, size_t count, size_t capacity);",
-      "int range_ints(int *destination, int first, int stop, int step, size_t capacity);",
-      "int values_lls(long long *destination, const long long *items, size_t count, size_t capacity);",
-      "int range_lls(long long *destination, long long first, long long stop, long long step, size_t capacity);",
-      "int values_doubles(double *destination, const double *items, size_t count, size_t capacity);"
-    ],
-    "example": "int a[10];\nint n = range_ints(a, 1, 6, 2, 10);",
-    "test": "int a[10]; assert(range_ints(a,1,6,2,10)==3 && a[2]==5); long long b[2]; assert(range_lls(b,5,1,-2,2)==2 && b[1]==3); double c[2]; assert(values_doubles(c,(double[]){1.5,2.5},2,2)==2 && c[1]==2.5);"
-  },
-  {
-    "id": "reverse",
-    "title": "交换与反转",
-    "desc": "原地修改数组；调用者保证下标有效。",
-    "sigs": [
-      "void swap_ints(int *array, int i, int j);",
-      "void reverse_ints(int *array, int n);",
-      "void reverse_lls(long long *a,int n);",
-      "void reverse_doubles(double *a,int n);"
-    ],
-    "example": "swap_ints(a, 0, 1);\nreverse_ints(a, n);",
-    "test": "int a[]={1,2,3}; swap_ints(a,0,1); reverse_ints(a,3); assert(a[0]==3 && a[2]==2); long long b[]={1,2}; reverse_lls(b,2); assert(b[0]==2); double c[]={1,2}; reverse_doubles(c,2); assert(c[0]==2);"
-  },
-  {
-    "id": "linear",
-    "title": "线性查找与计数",
-    "desc": "查找返回首次出现的下标，不存在返回 -1；count 返回出现次数。浮点为精确比较。",
-    "sigs": [
-      "int linear_search_ints(const int *a, int n, int key);",
-      "int find_ints(const int *a, int n, int key);",
-      "int count_ints(const int *a, int n, int key);",
-      "int find_lls(const long long *a,int n,long long key);",
-      "int count_lls(const long long *a, int n, long long key);",
-      "int find_doubles(const double *a,int n,double key);",
-      "int count_doubles(const double *a, int n, double key);"
-    ],
-    "example": "int p = find_ints(a, n, 3);",
-    "test": "int a[]={2,3,3}; assert(find_ints(a,3,3)==1 && count_ints(a,3,3)==2); long long b[]={2,3,3}; assert(find_lls(b,3,3)==1 && count_lls(b,3,3)==2); double c[]={2,3,3}; assert(find_doubles(c,3,3)==1 && count_doubles(c,3,3)==2);"
-  },
-  {
     "id": "statistics",
     "title": "均值、方差与标准差",
     "desc": "非空数组；方差为总体方差（除以 n），标准差为方差平方根。浮点输入有限。",
@@ -212,6 +152,21 @@
     "test": "int a[]={3,1,2,4}; long long b[]={3,1,2,4}; double c[]={3,1,2,4}; assert(median_ints(a,4)==2.5 && a[0]==3); assert(median_lls(b,4)==2.5); assert(median_doubles(c,4)==2.5);"
   },
   {
+    "id": "sort",
+    "title": "数组排序",
+    "desc": "原地排序；默认升序，desc 降序。浮点输入必须有限。比较器与函数一起复制。",
+    "sigs": [
+      "void sort_ints(int *a, int n);",
+      "void sort_ints_desc(int *a, int n);",
+      "void sort_lls(long long *a, int n);",
+      "void sort_lls_desc(long long *a, int n);",
+      "void sort_doubles(double *a, int n);",
+      "void sort_doubles_desc(double *a, int n);"
+    ],
+    "example": "sort_ints(a, n);",
+    "test": "int a_int[]={3,1,2}; sort_ints(a_int,3); assert(a_int[0]==1); sort_ints_desc(a_int,3); assert(a_int[0]==3);\nlong long a_ll[]={3,1,2}; sort_lls(a_ll,3); assert(a_ll[0]==1); sort_lls_desc(a_ll,3); assert(a_ll[0]==3);\ndouble a_double[]={3,1,2}; sort_doubles(a_double,3); assert(a_double[0]==1); sort_doubles_desc(a_double,3); assert(a_double[0]==3);"
+  },
+  {
     "id": "unique",
     "title": "冒泡排序与去重",
     "desc": "冒泡排序升序；unique_sorted 要求已排序，unique 保留首次出现顺序，返回去重后的有效长度。浮点有限。",
@@ -228,9 +183,53 @@
     "test": "int a[]={3,1,3}; bubble_sort_ints(a,3); assert(unique_sorted_ints(a,3)==2); long long b[]={3,1,3}; assert(unique_lls(b,3)==2); double c[]={3,1,3}; assert(unique_doubles(c,3)==2);"
   },
   {
+    "id": "argsort",
+    "title": "间接排序",
+    "desc": "不改原数组；order 为原下标，按值升序，同值按原下标。容量至少 n。",
+    "sigs": [
+      "void argsort_ints(const int *a, int n, int *order, size_t capacity);"
+    ],
+    "example": "int a[] = {8, 3, 8, 2}, order[4];\nargsort_ints(a, 4, order, 4);",
+    "test": "int a[]={8,3,8,2},p[4]; argsort_ints(a,4,p,4); assert(p[0]==3 && p[1]==1 && p[2]==0 && p[3]==2);"
+  },
+  {
+    "id": "linear",
+    "title": "线性查找与计数",
+    "desc": "查找返回首次出现的下标，不存在返回 -1；count 返回出现次数。浮点为精确比较。",
+    "sigs": [
+      "int linear_search_ints(const int *a, int n, int key);",
+      "int find_ints(const int *a, int n, int key);",
+      "int count_ints(const int *a, int n, int key);",
+      "int find_lls(const long long *a,int n,long long key);",
+      "int count_lls(const long long *a, int n, long long key);",
+      "int find_doubles(const double *a,int n,double key);",
+      "int count_doubles(const double *a, int n, double key);"
+    ],
+    "example": "int p = find_ints(a, n, 3);",
+    "test": "int a[]={2,3,3}; assert(find_ints(a,3,3)==1 && count_ints(a,3,3)==2); long long b[]={2,3,3}; assert(find_lls(b,3,3)==1 && count_lls(b,3,3)==2); double c[]={2,3,3}; assert(find_doubles(c,3,3)==1 && count_doubles(c,3,3)==2);"
+  },
+  {
+    "id": "search",
+    "title": "有序数组查找",
+    "desc": "升序数组；lower 返回首个 >= key 的位置，upper 返回首个 > key 的位置，不存在返回 n。binary 返回首次匹配或 -1。浮点比较为精确比较，不含 NaN。",
+    "sigs": [
+      "int lower_bound_ints(const int *a, int n, int key);",
+      "int upper_bound_ints(const int *a, int n, int key);",
+      "int binary_search_ints(const int *a, int n, int key);",
+      "int lower_bound_lls(const long long *a, int n, long long key);",
+      "int upper_bound_lls(const long long *a, int n, long long key);",
+      "int binary_search_lls(const long long *a, int n, long long key);",
+      "int lower_bound_doubles(const double *a, int n, double key);",
+      "int upper_bound_doubles(const double *a, int n, double key);",
+      "int binary_search_doubles(const double *a, int n, double key);"
+    ],
+    "example": "int a[] = {1, 3, 3, 5};\nint p = binary_search_ints(a, 4, 3);",
+    "test": "int a_int[]={1,3,3,5}; assert(lower_bound_ints(a_int,4,3)==1 && upper_bound_ints(a_int,4,3)==3 && binary_search_ints(a_int,4,3)==1 && binary_search_ints(a_int,4,4)==-1);\nlong long a_ll[]={1,3,3,5}; assert(lower_bound_lls(a_ll,4,3)==1 && upper_bound_lls(a_ll,4,3)==3 && binary_search_lls(a_ll,4,3)==1 && binary_search_lls(a_ll,4,4)==-1);\ndouble a_double[]={1,3,3,5}; assert(lower_bound_doubles(a_double,4,3)==1 && upper_bound_doubles(a_double,4,3)==3 && binary_search_doubles(a_double,4,3)==1 && binary_search_doubles(a_double,4,4)==-1);"
+  },
+  {
     "id": "sequence",
     "title": "连续子段与序列",
-    "desc": "最大连续子段和要求非空；最长相等/递增 1 连续段允许空数组。max_forward_diff_ints 最大化 a[i]-a[j]（i<j）。",
+    "desc": "最大连续子段和要求非空；最长相等/递增 1 连续段允许空数组。max_forward_diff_ints 最大化 a[i]-a[j]（i<j）。 max_forward_diff 至少两个元素。",
     "sigs": [
       "long long max_subarray_sum_ints(const int *a, int n);",
       "int longest_equal_run_ints(const int *a, int n);",
@@ -239,6 +238,17 @@
     ],
     "example": "long long best = max_subarray_sum_ints(a, n);",
     "test": "int a[]={-2,3,4,-1}; assert(max_subarray_sum_ints(a,4)==7 && longest_plus_one_run_ints(a,4)==2 && longest_equal_run_ints(a,4)==1 && max_forward_diff_ints(a,4)==5);"
+  },
+  {
+    "id": "prefix",
+    "title": "前缀和",
+    "desc": "原版整数前缀和。prefix 容量至少 n+1；区间为左闭右开 [begin,end)，end 不超过原数组长度。",
+    "sigs": [
+      "void build_prefix_ints(const int *a, int n, long long *prefix, size_t capacity);",
+      "long long prefix_range_sum(const long long *prefix, int begin, int end);"
+    ],
+    "example": "int a[] = {1, 2, 3};\nlong long p[4];\nbuild_prefix_ints(a, 3, p, 4);\nlong long s = prefix_range_sum(p, 1, 3);",
+    "test": "int a[]={1,2,3}; long long p[4]; build_prefix_ints(a,3,p,4); assert(prefix_range_sum(p,1,3)==5);"
   },
   {
     "id": "difference",
@@ -263,14 +273,49 @@
     "test": "int a[]={1,2,1},f[3]; frequency_ints(a,3,f,2,3); assert(f[0]==0 && f[1]==2 && f[2]==1);"
   },
   {
-    "id": "argsort",
-    "title": "间接排序",
-    "desc": "不改原数组；order 为原下标，按值升序，同值按原下标。容量至少 n。",
+    "id": "strings",
+    "title": "字符串基础操作",
+    "desc": "按字节处理 NUL 结尾字符串。子串查找可选择重叠计数；模式非空。去重保留首次出现顺序。",
     "sigs": [
-      "void argsort_ints(const int *a, int n, int *order, size_t capacity);"
+      "void str_reverse(char *s);",
+      "void str_lower(char *s);",
+      "void str_upper(char *s);",
+      "void str_trim(char *s);",
+      "bool str_is_palindrome(const char *s);",
+      "int str_count_char(const char *s, char key);",
+      "int str_count_substr(const char *s, const char *needle, bool overlapping);",
+      "int str_longest_char_run(const char *s, char target);",
+      "void str_sort_chars(char *s);",
+      "int str_unique_chars(char *s);"
     ],
-    "example": "int a[] = {8, 3, 8, 2}, order[4];\nargsort_ints(a, 4, order, 4);",
-    "test": "int a[]={8,3,8,2},p[4]; argsort_ints(a,4,p,4); assert(p[0]==3 && p[1]==1 && p[2]==0 && p[3]==2);"
+    "example": "char s[] = \"  AbC  \";\nstr_trim(s);\nstr_lower(s);",
+    "test": "char s[]=\"  AbC  \"; str_trim(s); str_lower(s); assert(!strcmp(s,\"abc\")); str_reverse(s); assert(!strcmp(s,\"cba\")); str_sort_chars(s); assert(!strcmp(s,\"abc\")); assert(str_count_substr(\"aaaa\",\"aa\",true)==3 && str_is_palindrome(\"aba\") && str_longest_char_run(\"aabbba\",'b')==3);"
+  },
+  {
+    "id": "stringedit",
+    "title": "字符串编辑",
+    "desc": "插入、删除、替换均原地修改，容量含 NUL；text、needle、replacement 不得与目标重叠。替换按非重叠匹配。",
+    "sigs": [
+      "void str_insert(char *s, int pos, const char *text, size_t capacity);",
+      "void str_erase(char *s, int pos, int count);",
+      "int str_replace_char(char *s, char old_char, char new_char);",
+      "int str_remove_char(char *s, char key);",
+      "int str_replace_all(char *s, const char *needle, const char *replacement, size_t capacity);"
+    ],
+    "example": "char s[100] = \"abc\";\nstr_insert(s, 1, \"XY\", 100);",
+    "test": "char s[32]=\"abc\"; str_insert(s,1,\"XY\",32); assert(!strcmp(s,\"aXYbc\")); str_erase(s,1,2); assert(!strcmp(s,\"abc\")); assert(str_replace_all(s,\"b\",\"zz\",32)==1 && !strcmp(s,\"azzc\")); assert(str_remove_char(s,'z')==2 && !strcmp(s,\"ac\"));"
+  },
+  {
+    "id": "split",
+    "title": "字符串拆分与连接",
+    "desc": "二维字符数组显式提供行数与行宽，传入 (char *)rows；按分隔符拆分保留空字段，按空白拆分忽略连续空白；连接容量含 NUL。 输出各行必须有足够空间；连接输入必须以 NUL 结尾，且不与目标重叠。",
+    "sigs": [
+      "int str_split(const char *text, const char *delimiter, char *out_rows, size_t rows, size_t width);",
+      "int str_split_whitespace(const char *text, char *out_rows, size_t rows, size_t width);",
+      "void str_join(const char *rows, int n, size_t row_capacity, size_t width, const char *delimiter, char *output, size_t capacity);"
+    ],
+    "example": "char rows[10][20], s[100];\nint n = str_split(\"a,b\", \",\", (char *)rows, 10, 20);\nstr_join((const char *)rows, n, 10, 20, \"-\", s, 100);",
+    "test": "char a[5][8],s[40]; int n=str_split(\"a,,b\",\",\",(char*)a,5,8); assert(n==3 && !strcmp(a[1],\"\")); str_join((const char*)a,n,5,8,\"-\",s,40); assert(!strcmp(s,\"a--b\")); assert(str_split_whitespace(\" a  b \",(char*)a,5,8)==2);"
   },
   {
     "id": "integer",
@@ -379,7 +424,7 @@
   {
     "id": "bigint",
     "title": "高精度整数",
-    "desc": "带符号十进制，EXAM_BIGINT_CAP 为最大位数；运算容量不足终止。先初始化；支持输出与输入别名，divmod 的商与余数必须不同，除数非零；商向零截断。依赖初始模板 read_word。",
+    "desc": "带符号十进制，EXAM_BIGINT_CAP 为最大位数；运算容量不足终止。先初始化；支持输出与输入别名，divmod 的商与余数必须不同，除数非零；商向零截断。依赖初始模板 read_word。 零的 sign=0、len=1；d 从低位起存储，每位 0..9。",
     "sigs": [
       "void bigint_zero(BigInt *out);",
       "void bigint_from_str(BigInt *out, const char *text);",
@@ -399,51 +444,6 @@
     ],
     "example": "BigInt a, b, c;\nbigint_from_str(&a, \"12345678901234567890\");\nbigint_from_ll(&b, 2);\nbigint_mul(&c, &a, &b);\nbigint_print(&c, \"\\n\");",
     "test": "BigInt a,b,c,q,r; char s[64]; bigint_from_ll(&a,-17); bigint_from_ll(&b,5); bigint_divmod(&q,&r,&a,&b); bigint_to_str(&q,s,64); assert(!strcmp(s,\"-3\")); bigint_to_str(&r,s,64); assert(!strcmp(s,\"-2\")); bigint_mul_small(&c,&a,-2); bigint_to_str(&c,s,64); assert(!strcmp(s,\"34\")); int rem; bigint_div_small(&q,&rem,&a,-5); bigint_to_str(&q,s,64); assert(!strcmp(s,\"3\") && rem==-2); bigint_factorial(&c,10); bigint_to_str(&c,s,64); assert(!strcmp(s,\"3628800\"));"
-  },
-  {
-    "id": "strings",
-    "title": "字符串基础操作",
-    "desc": "按字节处理 NUL 结尾字符串。子串查找可选择重叠计数；模式非空。去重保留首次出现顺序。",
-    "sigs": [
-      "void str_reverse(char *s);",
-      "void str_lower(char *s);",
-      "void str_upper(char *s);",
-      "void str_trim(char *s);",
-      "bool str_is_palindrome(const char *s);",
-      "int str_count_char(const char *s, char key);",
-      "int str_count_substr(const char *s, const char *needle, bool overlapping);",
-      "int str_longest_char_run(const char *s, char target);",
-      "void str_sort_chars(char *s);",
-      "int str_unique_chars(char *s);"
-    ],
-    "example": "char s[] = \"  AbC  \";\nstr_trim(s);\nstr_lower(s);",
-    "test": "char s[]=\"  AbC  \"; str_trim(s); str_lower(s); assert(!strcmp(s,\"abc\")); str_reverse(s); assert(!strcmp(s,\"cba\")); str_sort_chars(s); assert(!strcmp(s,\"abc\")); assert(str_count_substr(\"aaaa\",\"aa\",true)==3 && str_is_palindrome(\"aba\") && str_longest_char_run(\"aabbba\",'b')==3);"
-  },
-  {
-    "id": "stringedit",
-    "title": "字符串编辑",
-    "desc": "插入、删除、替换均原地修改，容量含 NUL；text、needle、replacement 不得与目标重叠。替换按非重叠匹配。",
-    "sigs": [
-      "void str_insert(char *s, int pos, const char *text, size_t capacity);",
-      "void str_erase(char *s, int pos, int count);",
-      "int str_replace_char(char *s, char old_char, char new_char);",
-      "int str_remove_char(char *s, char key);",
-      "int str_replace_all(char *s, const char *needle, const char *replacement, size_t capacity);"
-    ],
-    "example": "char s[100] = \"abc\";\nstr_insert(s, 1, \"XY\", 100);",
-    "test": "char s[32]=\"abc\"; str_insert(s,1,\"XY\",32); assert(!strcmp(s,\"aXYbc\")); str_erase(s,1,2); assert(!strcmp(s,\"abc\")); assert(str_replace_all(s,\"b\",\"zz\",32)==1 && !strcmp(s,\"azzc\")); assert(str_remove_char(s,'z')==2 && !strcmp(s,\"ac\"));"
-  },
-  {
-    "id": "split",
-    "title": "字符串拆分与连接",
-    "desc": "二维字符数组显式提供行数与行宽，传入 (char *)rows；按分隔符拆分保留空字段，按空白拆分忽略连续空白；连接容量含 NUL。",
-    "sigs": [
-      "int str_split(const char *text, const char *delimiter, char *out_rows, size_t rows, size_t width);",
-      "int str_split_whitespace(const char *text, char *out_rows, size_t rows, size_t width);",
-      "void str_join(const char *rows, int n, size_t row_capacity, size_t width, const char *delimiter, char *output, size_t capacity);"
-    ],
-    "example": "char rows[10][20], s[100];\nint n = str_split(\"a,b\", \",\", (char *)rows, 10, 20);\nstr_join((const char *)rows, n, 10, 20, \"-\", s, 100);",
-    "test": "char a[5][8],s[40]; int n=str_split(\"a,,b\",\",\",(char*)a,5,8); assert(n==3 && !strcmp(a[1],\"\")); str_join((const char*)a,n,5,8,\"-\",s,40); assert(!strcmp(s,\"a--b\")); assert(str_split_whitespace(\" a  b \",(char*)a,5,8)==2);"
   },
   {
     "id": "date",

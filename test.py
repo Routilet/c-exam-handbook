@@ -8,16 +8,27 @@ doc=pymupdf.open(ROOT/"dist/handbook-preview.pdf")
 layout=json.loads((ROOT/"dist/layout.json").read_text())
 def norm(s):
     return "\n".join(l.strip() for l in s.splitlines() if l.strip())
+outlines={title:p-1 for _,title,p in doc.get_toc()}
+titles={"template":"初始模板",**{g["id"]:g["title"] for g in groups}}
 def extract(ident):
-    first,last=layout[ident]
-    pages=[doc[i] for i in range(first,last)]
-    for p in pages:
-        assert len(p.get_links())==2 and all(l["kind"]==pymupdf.LINK_GOTO for l in p.get_links())
-    out="\n".join(p.get_text() for p in pages)
+    pieces=[]
+    for page,top,bottom in layout[ident]:
+        p=doc[page]
+        links=p.get_links()
+        assert any(l["kind"]==pymupdf.LINK_GOTO and l["page"]==0 for l in links)
+        assert any(l["kind"]==pymupdf.LINK_GOTO and l["page"]==outlines[titles[ident]+" · 参考"] for l in links)
+        pieces.append(p.get_text(clip=pymupdf.Rect(0,top,p.rect.width,bottom)))
+    out="\n".join(pieces)
     original=(ROOT/"code"/(ident+".c")).read_text()
     assert norm(out)==norm(original), (ident,norm(out),norm(original))
     return out
 template=extract("template")
+# All source-page text must be accounted for by extracted code regions.
+for page in {v[0] for regions in layout.values() for v in regions}:
+    p=doc[page]
+    regions=sorted([v for rr in layout.values() for v in rr if v[0]==page],key=lambda v:v[1])
+    parts=[p.get_text(clip=pymupdf.Rect(0,a,p.rect.width,b)) for _,a,b in regions]
+    assert norm(p.get_text())==norm("\n".join(parts)), "Non-code selectable text on source page"
 base=template[:template.index("int main(void)")]
 assert all("\ufffd" not in p.get_text() and "\x00" not in p.get_text() for p in doc), "Missing glyph"
 assert len(doc[0].get_links())==2*(len(groups)+1)+1

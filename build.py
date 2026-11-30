@@ -10,6 +10,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from pygments.lexers import CLexer
 from pygments.token import Keyword, Name, Number, String, Comment
 from fonts import embed_cjk
+from fontTools.ttLib import TTFont as OutlineFont
+from fontTools.pens.basePen import BasePen
+import re
 
 ROOT = Path(__file__).resolve().parent
 GROUPS = json.loads((ROOT/"groups.json").read_text(encoding="utf-8"))
@@ -56,7 +59,7 @@ def build():
     DIST.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         chars = TITLE+SUBTITLE+INTRO+"".join(CONVENTIONS)+str(QUICK)+str(GROUPS)+"目录初始模板语言速查函数参考源码返回模板用法开发预览第一阶段仅示意尚未覆盖全部条目常用标准库高频输入输出完整签名示例数组容量精度分隔符结束符阅读源文件源码页仅代码图标左返回参考右返回目录页版"
-        chars += Path(__file__).read_text(encoding="utf-8") + str(QUICK_DATA) + "±×"
+        chars += Path(__file__).read_text(encoding="utf-8") + str(QUICK_DATA) + "±×⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺续返回参考目录板子源码"
         fontpath=Path(tmp)/"cjk.ttf"
         embed_cjk("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",fontpath,chars)
         pdfmetrics.registerFont(TTFont("CJK",str(fontpath)))
@@ -129,26 +132,50 @@ def build():
         finish()
         top("语言速查","quick")
         y=H-88
+        superscript=str.maketrans("0123456789-+","⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺")
+        def format_cell(v):
+            s=str(v).replace("\x60","").replace("$","").replace("\\pm","±").replace("\\times","×")
+            return re.sub(r"\^\{([-+0-9]+)\}",lambda m:m.group(1).translate(superscript),s)
+        def next_quick():
+            finish()
+            text(M,H-48,"语言速查",19)
+            link(W-96,H-44,"目录","toc")
+            c.setStrokeColor(HexColor("#d3dce2"));c.line(M,H-62,W-M,H-62)
+            return H-88
         for ident,tab in QUICK_DATA["tables"].items():
             title=QUICK_TITLES.get(ident,ident)
-            if y<150:
-                finish()
-                text(M,H-48,"语言速查",19)
-                link(W-96,H-44,"目录","toc")
-                y=H-88
-            text(M,y,title,14,BLUE);y-=23
-            for row in tab["rows"]:
-                s="  |  ".join(str(v).replace("\x60","").replace("$","").replace("\\pm","±").replace("\\times","×") for v in row if v)
-                lines=list(wrap(s,W-2*M,9.8))
-                if y-len(lines)*15<44:
-                    finish()
-                    text(M,H-48,"语言速查",19)
-                    link(W-96,H-44,"目录","toc")
-                    y=H-88
-                for ln in lines:
-                    text(M,y,ln,9.8);y-=15
-                y-=5
-            y-=12
+            cols=tab["columns"]; n=len(cols)
+            fractions={2:[.32,.68],3:[.41,.18,.41],4:[.20,.17,.34,.29]}[n]
+            widths=[(W-2*M)*v for v in fractions]
+            def cells(row):
+                return [list(wrap(format_cell(v),w-12,9.0)) or [""] for v,w in zip(row,widths)]
+            def row_height(ls):
+                return 13*max(map(len,ls))+10
+            def draw_row(ls,yy,header=False,alternate=False):
+                h=row_height(ls);x=M
+                if header or alternate:
+                    c.setFillColor(HexColor("#e4edf3" if header else "#f4f6f8"))
+                    c.rect(M,yy-h,W-2*M,h,stroke=0,fill=1)
+                for cell,w in zip(ls,widths):
+                    for k,line in enumerate(cell):
+                        text(x+6,yy-14-k*13,line,9.0,BLUE if header else INK)
+                    x+=w
+                c.setStrokeColor(HexColor("#d3dce2"));c.setLineWidth(.4)
+                c.line(M,yy-h,W-M,yy-h)
+                return yy-h
+            head=cells(cols)
+            rows=[cells(row) for row in tab["rows"]]
+            if y-24-row_height(head)-row_height(rows[0])<45:
+                y=next_quick()
+            text(M,y,title,13,BLUE);y-=18
+            y=draw_row(head,y,header=True)
+            for idx,ls in enumerate(rows):
+                if y-row_height(ls)<45:
+                    y=next_quick()
+                    text(M,y,title+"（续）",13,BLUE);y-=18
+                    y=draw_row(head,y,header=True)
+                y=draw_row(ls,y,alternate=idx%2==1)
+            y-=25
         finish()
         top(TEMPLATE_TITLE+" · 参考","ref_template","src_template")
         y=para("常用标准库与高频 IO；其他 IO 功能从后续源码页按需复制。",H-90)-12
@@ -179,27 +206,65 @@ def build():
             c.setStrokeColor(HexColor("#e0e6ea"));c.line(M,y,W-M,y)
             y-=24
         finish()
-        # Source pages: vector-only navigation icons and source text, no text headers/footers.
-        # Left book icon returns to the matching reference; right list icon to TOC.
+        # Vector outlines ensure labels and navigation are visible but not selectable.
+        class CanvasPen(BasePen):
+            def __init__(self, gs, path):
+                super().__init__(gs);self.path=path
+            def _moveTo(self,p):self.path.moveTo(*p)
+            def _lineTo(self,p):self.path.lineTo(*p)
+            def _curveToOne(self,a,b,d):self.path.curveTo(*a,*b,*d)
+            def _closePath(self):self.path.close()
+        outline=OutlineFont(str(fontpath))
+        cmap=outline.getBestCmap(); gs=outline.getGlyphSet()
+        units=outline["head"].unitsPerEm
+        def vector_label(x,y,s,size,color=BLUE):
+            c.saveState();c.setFillColor(HexColor(color));c.translate(x,y);c.scale(size/units,size/units)
+            for ch in s:
+                name=cmap[ord(ch)];glyph=gs[name];path=c.beginPath()
+                glyph.draw(CanvasPen(gs,path));c.drawPath(path,stroke=0,fill=1)
+                c.translate(glyph.width,0)
+            c.restoreState()
+        def source_page():
+            vector_label(M,H-29,"板子源码",12,INK)
+            vector_label(W-M-50,H-29,"返回目录",10,BLUE)
+            c.linkRect("","toc",(W-M-53,H-35,W-M,H-17),relative=0,thickness=0)
+            c.setStrokeColor(HexColor("#d3dce2"));c.line(M,H-42,W-M,H-42)
+            return H-61
+        y=source_page()
         for g in [{"id":"template","title":TEMPLATE_TITLE}]+GROUPS:
             ident=g["id"];raw=(ROOT/"code"/(ident+".c")).read_text(encoding="utf-8")
-            lines=raw.rstrip("\n").splitlines()
-            begin=page
-            for start in range(0,len(lines),57):
-                if start==0:
-                    key="src_"+ident;c.bookmarkPage(key);c.addOutlineEntry(g["title"]+" · 源码",key,0,False)
-                c.setStrokeColor(HexColor(BLUE));c.setLineWidth(1.2)
-                x=M;y=H-26
-                c.rect(x,y-10,9,12,stroke=1,fill=0);c.rect(x+9,y-10,9,12,stroke=1,fill=0)
-                c.linkRect("","ref_"+ident,(x-4,y-15,x+23,y+7),relative=0,thickness=0)
-                x=W-M-18
-                for i in range(3):c.line(x,y-3*i,x+18,y-3*i)
-                c.linkRect("","toc",(x-4,y-15,x+23,y+7),relative=0,thickness=0)
-                c.setStrokeColor(HexColor("#d3dce2"));c.line(M,H-46,W-M,H-46)
-                for i,line in enumerate(lines[start:start+57]):
-                    code_line(line,H-66-i*12.5,9.2)
-                finish()
-            report[ident]=[begin,page]
+            lines=raw.rstrip("\n").splitlines();pos=0;report[ident]=[]
+            while pos<len(lines):
+                available=int((y-32-44)/12.5)+1
+                remaining=len(lines)-pos
+                if available<8 or (pos==0 and remaining<=56 and remaining>available) or (pos==0 and remaining>available and available<20):
+                    finish();y=source_page();available=int((y-32-44)/12.5)+1
+                if pos==0:
+                    key="src_"+ident;c.bookmarkHorizontalAbsolute(key,y+14)
+                    c.addOutlineEntry(g["title"]+" · 源码",key,0,False)
+                label=g["title"]+("（续）" if pos else "")
+                vector_label(M,y,label,12,BROWN)
+                vector_label(W-M-52,y,"返回参考",10,BLUE)
+                c.linkRect("","ref_"+ident,(W-M-55,y-4,W-M,y+12),relative=0,thickness=0)
+                c.setStrokeColor(HexColor("#e0e6ea"));c.line(M,y-7,W-M,y-7)
+                y-=25
+                count=min(remaining,int((y-44)/12.5)+1)
+                if count<remaining:
+                    # Prefer blank-line/function boundaries and avoid one-line tails.
+                    if remaining-count<8: count-=8-(remaining-count)
+                    candidates=[k for k in range(max(8,count-9),count+1)
+                                if pos+k<len(lines) and not lines[pos+k].strip()]
+                    if candidates:count=candidates[-1]
+                first=y
+                for i,line in enumerate(lines[pos:pos+count]):
+                    code_line(line,y-i*12.5,9.2)
+                last=y-(count-1)*12.5
+                report[ident].append([page,H-first-11,H-last+4])
+                pos+=count;y=last-32
+                if pos<len(lines):
+                    finish();y=source_page()
+        finish()
+        outline.close()
         c.save()
         (DIST/"layout.json").write_text(json.dumps(report),encoding="utf-8")
 if __name__=="__main__":
