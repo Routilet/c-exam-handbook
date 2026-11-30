@@ -25,7 +25,8 @@ def extract(ident):
     return out
 template=extract("template")
 assert len(layout["template"])==1, "Template must fit one source page"
-assert len(norm(template).splitlines()) == 17
+assert len(norm(template).splitlines()) == 18
+assert "\n    // TODO\n    return 0;" in template
 assert "\n    int x;\n    if (scanf" in template, "Missing indentation"
 # All source-page text must be accounted for by extracted code regions.
 for page in {v[0] for regions in layout.values() for v in regions}:

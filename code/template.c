@@ -16,5 +16,6 @@ void print_int(int value, const char *end) { printf("%d%s", value, end); }
 void print_text(const char *value, const char *end) { printf("%s%s", value, end); }
 
 int main(void) {
+    // TODO
     return 0;
 }
