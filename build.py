@@ -114,8 +114,15 @@ def build():
                 return
             if y>=H-67:raise ValueError("Oversized flowable")
             next_body();flow(obj,gap)
+        identifiers={n for g in [TEMPLATE,*GROUPS] for n in g["symbols"]}
+        identifiers.update("int long long long double char bool void size_t NUL EOF NULL NDEBUG BigInt Complex Date Time Student Point EXAM_BIGINT_CAP EXAM_ENUM_CAP scanf getchar fgets printf fputs qsort assert main capacity separator digits sign len out key end".split())
+        identifiers.update(["long long","unsigned long long","long double"])
+        inline_pattern=re.compile(r"(?<![A-Za-z0-9_])(?:"+"|".join(re.escape(x) for x in sorted(identifiers,key=lambda x:(-len(x),x)))+r")(?![A-Za-z0-9_])")
+        def mark_code(s):
+            parts=re.split(r"(\x60[^\x60]+\x60|\*\*[^*]+\*\*|\$[^$]+\$)",s)
+            return "".join(part if i%2 else inline_pattern.sub(lambda m:"\x60"+m.group()+"\x60",part) for i,part in enumerate(parts))
         def paragraph(s,small=False,gap=4):
-            flow(p(s,small),gap)
+            flow(p(mark_code(s),small),gap)
         def code_block(s):
             for obj in code(s,compact=True):flow(obj,4)
         def anchor(key,label,level):
@@ -188,6 +195,16 @@ def build():
         anchor("conventions","使用约定",0)
         paragraph(INTRO)
         for s in CONVENTIONS:paragraph(s)
+        y-=16
+        ensure(170)
+        anchor("ref_template","初始模板 · 参考",0)
+        heading("初始模板",level=1,src="src_template")
+        for e in reference_entries(TEMPLATE):
+            paragraph(e["summary"])
+            code_block("\n".join(e["signatures"]))
+            paragraph("**使用条件**："+e["requirements"],True)
+            paragraph("**示例**",True)
+            code_block(e["example"])
         finish()
         new_body("语言速查")
         anchor("quick","语言速查",0)
@@ -203,43 +220,38 @@ def build():
                 for row in QUICK_DATA["indexes"]["math_other"]:
                     paragraph("**"+row["label"]+"**："+row["text"],True)
         finish()
-        new_body("初始模板")
-        anchor("ref_template","初始模板 · 参考",0)
-        link(W-M-52,y-12,"查看源码","src_template",BROWN,9)
-        y-=21
-        for e in reference_entries(TEMPLATE):
-            paragraph(e["summary"])
-            code_block("\n".join(e["signatures"]))
-            paragraph("**使用条件**："+e["requirements"],True)
-            paragraph("**示例**",True)
-            code_block(e["example"])
-        finish()
         new_body("函数参考")
         anchor("reference","函数参考",0)
-        def render_entry(e):
-            paragraph(e["summary"])
-            code_block("\n".join(e["signatures"]))
+        def entry_blocks(e):
+            blocks=[p(mark_code(e["summary"])),*code("\n".join(e["signatures"]),compact=True)]
             for key,label in FIELDS:
                 if e.get(key):
-                    paragraph(("**"+label+"**：" if label else "")+e[key],True)
+                    blocks.append(p(mark_code(("**"+label+"**：" if label else "")+e[key]),True))
             if e.get("prelude"):
-                paragraph("**先定义函数**",True)
-                code_block(e["prelude"])
-            paragraph("**示例**",True)
-            code_block(e["example"])
-            if e.get("variantNote"):paragraph(e["variantNote"],True)
+                blocks.extend([p("**先定义函数**",True),*code(e["prelude"],compact=True)])
+            blocks.extend([p("**示例**",True),*code(e["example"],compact=True)])
+            if e.get("variantNote"):blocks.append(p(mark_code(e["variantNote"]),True))
+            return blocks
+        def height(blocks):
+            return sum(obj.wrapOn(c,WIDTH,H)[1]+4 for obj in blocks)
+        def reserve(amount):
+            ensure(min(amount,H-110))
+        def render_entry(e):
+            for block in entry_blocks(e):flow(block,4)
+        def group_lead(g):
+            entries=reference_entries(g)
+            return height(entry_blocks(entries[0]))+35+(20 if len(entries)>1 else 0)
         for cat in CATEGORIES:
-            ensure(115)
+            reserve(group_lead(GROUP_BY_ID[cat["groups"][0]])+25)
             heading(cat["title"],"ref_cat_"+cat["id"],1)
             for ident in cat["groups"]:
                 g=GROUP_BY_ID[ident];entries=reference_entries(g)
-                ensure(100)
-                # Group destinations remain the return target for the shared source.
+                reserve(group_lead(g))
                 anchor("ref_"+ident,g["title"]+" · 参考",2)
                 heading(g["title"],level=2,src="src_"+ident)
                 for e in entries:
                     if len(entries)>1:
-                        ensure(85)
+                        reserve(height(entry_blocks(e))+24)
                         heading(e["title"],"entry_"+e["id"],3,src="src_"+ident,space=5)
                     render_entry(e)
                     y-=4
@@ -276,11 +288,12 @@ def build():
         for g in [{"id":"template","title":TEMPLATE_TITLE}]+GROUPS:
             ident=g["id"];raw=(ROOT/"code"/(ident+".c")).read_text(encoding="utf-8")
             lines=raw.rstrip("\n").splitlines();pos=0;report[ident]=[]
+            leading=11.1 if ident=="template" else 12.5
             while pos<len(lines):
-                available=int((y-32-44)/12.5)+1
+                available=int((y-25-44)/leading)+1
                 remaining=len(lines)-pos
                 if available<8 or (pos==0 and remaining<=56 and remaining>available) or (pos==0 and remaining>available and available<20):
-                    finish();y=source_page();available=int((y-32-44)/12.5)+1
+                    finish();y=source_page();available=int((y-32-44)/leading)+1
                 if pos==0:
                     key="src_"+ident;c.bookmarkHorizontalAbsolute(key,y+14)
                     if ident=="template":
@@ -298,7 +311,7 @@ def build():
                 c.linkRect("","ref_"+ident,(W-M-55,y-4,W-M,y+12),relative=0,thickness=0)
                 c.setStrokeColor(HexColor("#e0e6ea"));c.line(M,y-7,W-M,y-7)
                 y-=25
-                count=min(remaining,int((y-44)/12.5)+1)
+                count=min(remaining,int((y-44)/leading)+1)
                 if count<remaining:
                     # Prefer blank-line/function boundaries and avoid one-line tails.
                     if remaining-count<8: count-=8-(remaining-count)
@@ -307,12 +320,14 @@ def build():
                     if candidates:count=candidates[-1]
                 first=y
                 for i,line in enumerate(lines[pos:pos+count]):
-                    code_line(line,y-i*12.5,9.2)
-                last=y-(count-1)*12.5
+                    code_line(line,y-i*leading,9.2)
+                last=y-(count-1)*leading
                 report[ident].append([page,H-first-11,H-last+4])
                 pos+=count;y=last-32
                 if pos<len(lines):
                     finish();y=source_page()
+            if ident=="template":
+                finish();y=source_page()
         finish()
         outline.close()
         c.save()

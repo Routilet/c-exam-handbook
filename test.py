@@ -24,6 +24,7 @@ def extract(ident):
     assert norm(out)==norm(original), (ident,norm(out),norm(original))
     return out
 template=extract("template")
+assert len(layout["template"])==1, "Template must fit one source page"
 # All source-page text must be accounted for by extracted code regions.
 for page in {v[0] for regions in layout.values() for v in regions}:
     p=doc[page]
