@@ -2,6 +2,7 @@
 from pathlib import Path
 import json, subprocess, tempfile, re
 import pymupdf
+from reference import CATEGORIES, GROUPS, TEMPLATE, reference_entries
 ROOT=Path(__file__).resolve().parent
 groups=json.loads((ROOT/"groups.json").read_text())
 doc=pymupdf.open(ROOT/"dist/handbook-preview.pdf")
@@ -33,8 +34,20 @@ base=template[:template.index("int main(void)")]
 for p in doc:
     s=p.get_text()
     assert "\ufffd" not in s and "\x00" not in s, ("Missing glyph",p.number+1,repr(s))
-assert len(doc[0].get_links())==2*(len(groups)+1)+1
-assert len(doc.get_toc())==2*(len(groups)+1)+2
+toc=doc.get_toc()
+assert toc[0][1]=="目录" and max(row[0] for row in toc)>=4
+assert len(doc[0].get_links())>=2*(len(groups)+1)+len(CATEGORIES)+14
+for g in [TEMPLATE,*GROUPS]:
+    assert g["title"]+" · 参考" in outlines and g["title"]+" · 源码" in outlines
+    assert any(l["kind"]==pymupdf.LINK_GOTO and l["page"]==outlines[g["title"]+" · 参考"] for l in doc[0].get_links())
+    assert any(l["kind"]==pymupdf.LINK_GOTO and l["page"]==outlines[g["title"]+" · 源码"] for l in doc[0].get_links())
+assert any("三角函数" in p.get_text() for p in doc)
+# Check that signatures and quick-reference cells retain the shared syntax palette.
+def page_colors(p):
+    return {s["color"] for b in p.get_text("dict")["blocks"] if "lines" in b for l in b["lines"] for s in l["spans"]}
+palette={int(v[1:],16) for v in json.loads((ROOT/"design.json").read_text())["codeColors"].values()}
+assert len(page_colors(doc[outlines["初始模板 · 参考"]]) & palette)>=4
+assert len(page_colors(doc[outlines["格式化输入输出函数"]]) & palette)>=4
 def run(code,body="",input="",expected=None,fail=False):
     with tempfile.TemporaryDirectory() as td:
         c=Path(td)/"main.c"; exe=Path(td)/"main"
@@ -61,4 +74,14 @@ for g in groups:
     run(base+extract(g["id"])+g.get("prelude",""),g["test"],g.get("input",""),g.get("output"))
 run(base+"".join(extract(g["id"]) for g in groups if g["id"] not in ("dfs","bfs","records")))
 run(base+extract("records"))
-print("PDF extraction, links, all selected groups and IO regression checks passed.")
+# The displayed examples are complete snippets, compiled with the exact extracted board.
+def compile_example(g,e):
+    board="" if g["id"]=="template" else extract(g["id"])
+    src=base+board+"\n"+e.get("prelude","")+"\nint main(void) {\n"+e["example"]+"\nreturn 0;\n}\n"
+    with tempfile.TemporaryDirectory() as td:
+        path=Path(td)/"example.c";path.write_text(src)
+        r=subprocess.run(["gcc","-std=c99","-pedantic-errors","-fsyntax-only",str(path)],capture_output=True,text=True)
+        assert r.returncode==0,(g["id"],e["id"],r.stderr,src)
+for g in [TEMPLATE,*GROUPS]:
+    for e in reference_entries(g):compile_example(g,e)
+print("PDF extraction, links, highlighting, all displayed examples and board regressions passed.")

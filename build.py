@@ -227,6 +227,7 @@ def build():
                 code_block(e["prelude"])
             paragraph("**示例**",True)
             code_block(e["example"])
+            if e.get("variantNote"):paragraph(e["variantNote"],True)
         for cat in CATEGORIES:
             ensure(115)
             heading(cat["title"],"ref_cat_"+cat["id"],1)

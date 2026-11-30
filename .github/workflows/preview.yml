@@ -12,6 +12,31 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python build.py
       - run: python test.py
+      - name: Render representative pages
+        if: always()
+        run: |
+          python - <<'PY'
+          import pymupdf as fitz
+          import json
+          from pathlib import Path
+          root=Path("dist")
+          pdf=root/"handbook-preview.pdf"
+          if pdf.exists():
+              doc=fitz.open(pdf)
+              review=root/"review"
+              review.mkdir(exist_ok=True)
+              layout=json.loads((root/"layout.json").read_text()) if (root/"layout.json").exists() else {}
+              first=min((v[0] for regions in layout.values() for v in regions),default=len(doc))
+              for i in sorted(set(range(first))|{first,len(doc)-1}):
+                  if i<len(doc):
+                      doc[i].get_pixmap(matrix=fitz.Matrix(1.5,1.5)).save(review/f"page-{i+1}.png")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: handbook-visual-review
+          path: dist/review/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: handbook-preview
