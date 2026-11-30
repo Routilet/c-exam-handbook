@@ -1,3 +1,5 @@
+#include <stdint.h>
+
 typedef struct { int value, index; } IntIndexPair;
 
 int int_index_compare(const void *left, const void *right) {

@@ -1,3 +1,5 @@
+#include <limits.h>
+
 int values_ints(int *destination, const int *values,
                                    size_t count, size_t capacity) {
     if (count > capacity || count > INT_MAX)

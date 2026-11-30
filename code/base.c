@@ -1,3 +1,5 @@
+#include <limits.h>
+
 int digit_value(int c) {
     if (c >= '0' && c <= '9') return c-'0';
     if (c >= 'a' && c <= 'z') return c-'a'+10;

@@ -1,3 +1,6 @@
+#include <limits.h>
+#include <float.h>
+
 long long sum_ints(const int *a, int n) {
     assert(n >= 0);
     long long total = 0;

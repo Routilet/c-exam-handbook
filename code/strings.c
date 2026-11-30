@@ -1,3 +1,5 @@
+#include <limits.h>
+
 void str_reverse(char *s) {
     size_t n = strlen(s);
     for (size_t i = 0; i < n/2; ++i) {

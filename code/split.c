@@ -1,3 +1,5 @@
+#include <limits.h>
+
 void split_store(char *out_rows, size_t capacity_rows,
                                     size_t width, int row,
                                     const char *begin, size_t length) {

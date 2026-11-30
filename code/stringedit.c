@@ -1,3 +1,5 @@
+#include <limits.h>
+
 void str_insert(char *s, int pos, const char *text, size_t capacity) {
     size_t n = strlen(s), add = strlen(text);
     assert(pos >= 0 && (size_t)pos <= n);

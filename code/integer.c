@@ -1,3 +1,5 @@
+#include <limits.h>
+
 unsigned long long abs_ull(long long a) {
     return a >= 0 ? (unsigned long long)a : 0ULL - (unsigned long long)a;
 }
