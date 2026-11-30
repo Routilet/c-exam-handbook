@@ -1,0 +1,75 @@
+[
+  {
+    "id": "io",
+    "title": "输入与输出",
+    "groups": [
+      "read_arrays",
+      "print_arrays",
+      "eof",
+      "line",
+      "scalar"
+    ]
+  },
+  {
+    "id": "array",
+    "title": "数组操作",
+    "groups": [
+      "construct",
+      "fill",
+      "reverse",
+      "sum",
+      "extreme",
+      "statistics",
+      "median",
+      "sort",
+      "unique",
+      "argsort",
+      "linear",
+      "search",
+      "sequence",
+      "prefix",
+      "difference",
+      "frequency"
+    ]
+  },
+  {
+    "id": "string",
+    "title": "字符串",
+    "groups": [
+      "strings",
+      "stringedit",
+      "split"
+    ]
+  },
+  {
+    "id": "math",
+    "title": "数学运算",
+    "groups": [
+      "integer",
+      "sieve",
+      "bits",
+      "base",
+      "numeric",
+      "complex",
+      "bigint"
+    ]
+  },
+  {
+    "id": "calendar",
+    "title": "日期与时刻",
+    "groups": [
+      "date",
+      "time"
+    ]
+  },
+  {
+    "id": "algorithm",
+    "title": "枚举、结构体与算法框架",
+    "groups": [
+      "enumeration",
+      "records",
+      "dfs",
+      "bfs"
+    ]
+  }
+]

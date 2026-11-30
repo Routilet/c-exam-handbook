@@ -3,546 +3,933 @@
     "id": "read_arrays",
     "title": "数组输入",
     "desc": "按元素读取 n 项，目标数组容量至少为 n；依赖初始模板的数值读取。",
-    "sigs": [
-      "void read_ints(int *a, int n, size_t capacity);",
-      "void read_lls(long long *a, int n, size_t capacity);",
-      "void read_doubles(double *a, int n, size_t capacity);"
-    ],
     "example": "int a[100];\nread_ints(a, 3, 100);",
     "test": "int a[3]; long long b[2]; double c[2]; read_ints(a,3,3); read_lls(b,2,2); read_doubles(c,2,2); assert(a[2]==3 && b[1]==5 && c[1]==7.5);",
-    "input": "1 2 3 4 5 6.5 7.5"
+    "input": "1 2 3 4 5 6.5 7.5",
+    "symbols": [
+      "read_ints",
+      "read_lls",
+      "read_doubles"
+    ]
   },
   {
     "id": "print_arrays",
     "title": "数组输出",
     "desc": "separator 为元素间分隔符，end 为末尾字符串；digits 为非负小数位数。空数组只输出 end。",
-    "sigs": [
-      "void print_ints(const int *a, int n, const char *separator, const char *end);",
-      "void print_lls(const long long *a, int n, const char *separator, const char *end);",
-      "void print_doubles(const double *a, int n, int digits, const char *separator, const char *end);"
-    ],
     "example": "int a[] = {1, 2, 3};\nprint_ints(a, 3, \" \", \"\\n\");",
     "test": "int a[]={1,2,3}; long long b[]={4,5}; double c[]={1.5,2}; print_ints(a,3,\" \",\"\\n\"); print_lls(b,2,\",\",\"\\n\"); print_doubles(c,2,2,\" \",\"\\n\");",
-    "output": "1 2 3\n4,5\n1.50 2.00\n"
+    "output": "1 2 3\n4,5\n1.50 2.00\n",
+    "symbols": [
+      "print_ints",
+      "print_lls",
+      "print_doubles"
+    ]
   },
   {
     "id": "eof",
     "title": "EOF 循环",
     "desc": "正常 EOF 返回 false；读取失败时终止程序。数值读取遵循 scanf 规则，须由使用者保证输入格式正确、数值可表示。",
-    "sigs": [
-      "bool try_read_int(int *out);",
-      "bool try_read_ll(long long *out);",
-      "bool try_read_double(double *out);",
-      "bool try_read_char(char *out);",
-      "bool try_read_word(char *s, size_t capacity);"
-    ],
     "example": "int x;\nwhile (try_read_int(&x))\n    printf(\"%d\\n\", x);",
     "test": "int x; assert(try_read_int(&x) && x == 7); assert(!try_read_int(&x));",
-    "input": "7"
+    "input": "7",
+    "symbols": [
+      "try_read_int",
+      "try_read_ll",
+      "try_read_double",
+      "try_read_char",
+      "try_read_word"
+    ]
   },
   {
     "id": "line",
     "title": "整行与原始字符",
     "desc": "skip_line 丢弃当前行剩余内容；read_rest 保留行首空格和真实空行，消费行末；try_read_line 跳过前导空白，与默认 read_line 同义，正常 EOF 返回 false。raw 保留原始字符。容量包含 NUL。",
-    "sigs": [
-      "void skip_line(void);",
-      "bool try_read_line(char *s, size_t capacity);",
-      "void read_rest(char *s, size_t capacity);",
-      "bool try_read_rest(char *s, size_t capacity);",
-      "char read_char_raw(void);",
-      "bool try_read_char_raw(char *out);"
-    ],
     "example": "char s[100];\nint n = read_int();\nskip_line();\nread_rest(s, 100);",
     "test": "char s[20]; int n=read_int(); assert(n==3); skip_line(); read_rest(s,20); assert(!strcmp(s,\"\")); read_rest(s,20); assert(!strcmp(s,\"hello\")); assert(!try_read_line(s,20));",
-    "input": "3 unused\r\n\r\nhello\n"
+    "input": "3 unused\r\n\r\nhello\n",
+    "symbols": [
+      "skip_line",
+      "try_read_line",
+      "read_rest",
+      "try_read_rest",
+      "read_char_raw",
+      "try_read_char_raw"
+    ]
   },
   {
     "id": "scalar",
     "title": "标量输出",
     "desc": "end 为后缀，浮点 digits 为非负小数位数。",
-    "sigs": [
-      "void print_int(int value, const char *end);",
-      "void print_ll(long long value, const char *end);",
-      "void print_double(double value, int digits, const char *end);",
-      "void print_char(char value, const char *end);",
-      "void print_text(const char *value, const char *end);"
-    ],
     "example": "print_double(3.14, 2, \"\\n\");",
     "test": "print_int(3, \"\\n\");",
-    "output": "3\n"
+    "output": "3\n",
+    "symbols": [
+      "print_int",
+      "print_ll",
+      "print_double",
+      "print_char",
+      "print_text"
+    ]
   },
   {
     "id": "construct",
     "title": "数组构造",
     "desc": "values 从已有数组复制，显式传入 count 和 capacity；range 为左闭右开区间，step 非零。容量不足终止。",
-    "sigs": [
-      "int values_ints(int *destination, const int *values, size_t count, size_t capacity);",
-      "int range_ints(int *destination, int first, int stop, int step, size_t capacity);",
-      "int values_lls(long long *destination, const long long *items, size_t count, size_t capacity);",
-      "int range_lls(long long *destination, long long first, long long stop, long long step, size_t capacity);",
-      "int values_doubles(double *destination, const double *items, size_t count, size_t capacity);"
-    ],
     "example": "int a[10];\nint n = range_ints(a, 1, 6, 2, 10);",
-    "test": "int a[10]; assert(range_ints(a,1,6,2,10)==3 && a[2]==5); long long b[2]; assert(range_lls(b,5,1,-2,2)==2 && b[1]==3); double c[2]; assert(values_doubles(c,(double[]){1.5,2.5},2,2)==2 && c[1]==2.5);"
+    "test": "int a[10]; assert(range_ints(a,1,6,2,10)==3 && a[2]==5); long long b[2]; assert(range_lls(b,5,1,-2,2)==2 && b[1]==3); double c[2]; assert(values_doubles(c,(double[]){1.5,2.5},2,2)==2 && c[1]==2.5);",
+    "symbols": [
+      "values_ints",
+      "range_ints",
+      "values_lls",
+      "range_lls",
+      "values_doubles"
+    ]
   },
   {
     "id": "fill",
     "title": "数组填充与复制",
     "desc": "capacity 为目标数组元素容量；源数组至少有 n 个有效元素。复制支持重叠。",
-    "sigs": [
-      "void fill_ints(int *a, int n, int value, size_t capacity);",
-      "void copy_ints(int *dest, const int *src, int n, size_t capacity);",
-      "void fill_lls(long long *a, int n, long long value, size_t capacity);",
-      "void copy_lls(long long *dest, const long long *src, int n, size_t capacity);",
-      "void fill_doubles(double *a, int n, double value, size_t capacity);",
-      "void copy_doubles(double *dest, const double *src, int n, size_t capacity);"
-    ],
     "example": "int a[100], b[100];\nfill_ints(a, 10, 1, 100);\ncopy_ints(b, a, 10, 100);",
-    "test": "int a_int[3], b_int[3]; fill_ints(a_int,3,2,3); copy_ints(b_int,a_int,3,3); assert(b_int[2]==2);\nlong long a_ll[3], b_ll[3]; fill_lls(a_ll,3,2,3); copy_lls(b_ll,a_ll,3,3); assert(b_ll[2]==2);\ndouble a_double[3], b_double[3]; fill_doubles(a_double,3,2,3); copy_doubles(b_double,a_double,3,3); assert(b_double[2]==2);"
+    "test": "int a_int[3], b_int[3]; fill_ints(a_int,3,2,3); copy_ints(b_int,a_int,3,3); assert(b_int[2]==2);\nlong long a_ll[3], b_ll[3]; fill_lls(a_ll,3,2,3); copy_lls(b_ll,a_ll,3,3); assert(b_ll[2]==2);\ndouble a_double[3], b_double[3]; fill_doubles(a_double,3,2,3); copy_doubles(b_double,a_double,3,3); assert(b_double[2]==2);",
+    "symbols": [
+      "fill_ints",
+      "copy_ints",
+      "fill_lls",
+      "copy_lls",
+      "fill_doubles",
+      "copy_doubles"
+    ],
+    "entries": [
+      {
+        "id": "fill_values",
+        "title": "填充",
+        "symbols": [
+          "fill_ints",
+          "fill_lls",
+          "fill_doubles"
+        ],
+        "summary": "将数组前 n 项设为 value。",
+        "example": "int a[100];\nfill_ints(a, 10, 1, 100);",
+        "requirements": "目标容量至少为 n。",
+        "complexity": "O(n)"
+      },
+      {
+        "id": "copy_values",
+        "title": "复制",
+        "symbols": [
+          "copy_ints",
+          "copy_lls",
+          "copy_doubles"
+        ],
+        "summary": "复制源数组前 n 项，允许内存重叠。",
+        "example": "int a[] = {1, 2, 3}, b[3];\ncopy_ints(b, a, 3, 3);",
+        "requirements": "源至少有 n 个元素，目标容量至少为 n。",
+        "complexity": "O(n)"
+      }
+    ]
   },
   {
     "id": "reverse",
     "title": "交换与反转",
     "desc": "原地修改数组；调用者保证下标有效。",
-    "sigs": [
-      "void swap_ints(int *array, int i, int j);",
-      "void reverse_ints(int *array, int n);",
-      "void reverse_lls(long long *a,int n);",
-      "void reverse_doubles(double *a,int n);"
-    ],
-    "example": "swap_ints(a, 0, 1);\nreverse_ints(a, n);",
-    "test": "int a[]={1,2,3}; swap_ints(a,0,1); reverse_ints(a,3); assert(a[0]==3 && a[2]==2); long long b[]={1,2}; reverse_lls(b,2); assert(b[0]==2); double c[]={1,2}; reverse_doubles(c,2); assert(c[0]==2);"
+    "example": "int a[] = {1, 2, 3};\nswap_ints(a, 0, 1);\nreverse_ints(a, 3);",
+    "test": "int a[]={1,2,3}; swap_ints(a,0,1); reverse_ints(a,3); assert(a[0]==3 && a[2]==2); long long b[]={1,2}; reverse_lls(b,2); assert(b[0]==2); double c[]={1,2}; reverse_doubles(c,2); assert(c[0]==2);",
+    "symbols": [
+      "swap_ints",
+      "reverse_ints",
+      "reverse_lls",
+      "reverse_doubles"
+    ]
   },
   {
     "id": "sum",
     "title": "数组求和",
     "desc": "整数版本返回 long long；累加过程不得溢出。浮点输入必须有限。空数组返回 0。",
-    "sigs": [
-      "long long sum_ints(const int *a, int n);",
-      "long long sum_lls(const long long *a, int n);",
-      "double sum_doubles(const double *a, int n);"
-    ],
     "example": "int a[] = {1, 2, 3};\nlong long s = sum_ints(a, 3);",
-    "test": "int a_int[]={1,2,3}; assert(sum_ints(a_int,3)==6);\nlong long a_ll[]={1,2,3}; assert(sum_lls(a_ll,3)==6);\ndouble a_double[]={1,2,3}; assert(sum_doubles(a_double,3)==6);"
+    "test": "int a_int[]={1,2,3}; assert(sum_ints(a_int,3)==6);\nlong long a_ll[]={1,2,3}; assert(sum_lls(a_ll,3)==6);\ndouble a_double[]={1,2,3}; assert(sum_doubles(a_double,3)==6);",
+    "symbols": [
+      "sum_ints",
+      "sum_lls",
+      "sum_doubles"
+    ]
   },
   {
     "id": "extreme",
     "title": "数组极值与下标",
     "desc": "非空数组；浮点输入必须有限。argmin/argmax 返回首次出现的下标。",
-    "sigs": [
-      "int min_ints(const int *a, int n);",
-      "int max_ints(const int *a, int n);",
-      "int argmin_ints(const int *a, int n);",
-      "int argmax_ints(const int *a, int n);",
-      "long long min_lls(const long long *a, int n);",
-      "long long max_lls(const long long *a, int n);",
-      "int argmin_lls(const long long *a, int n);",
-      "int argmax_lls(const long long *a, int n);",
-      "double min_doubles(const double *a, int n);",
-      "double max_doubles(const double *a, int n);",
-      "int argmin_doubles(const double *a, int n);",
-      "int argmax_doubles(const double *a, int n);"
-    ],
     "example": "int a[] = {5, 2, 5};\nint p = argmax_ints(a, 3);",
-    "test": "int a_int[]={5,2,5}; assert(min_ints(a_int,3)==2 && max_ints(a_int,3)==5 && argmin_ints(a_int,3)==1 && argmax_ints(a_int,3)==0);\nlong long a_ll[]={5,2,5}; assert(min_lls(a_ll,3)==2 && max_lls(a_ll,3)==5 && argmin_lls(a_ll,3)==1 && argmax_lls(a_ll,3)==0);\ndouble a_double[]={5,2,5}; assert(min_doubles(a_double,3)==2 && max_doubles(a_double,3)==5 && argmin_doubles(a_double,3)==1 && argmax_doubles(a_double,3)==0);"
+    "test": "int a_int[]={5,2,5}; assert(min_ints(a_int,3)==2 && max_ints(a_int,3)==5 && argmin_ints(a_int,3)==1 && argmax_ints(a_int,3)==0);\nlong long a_ll[]={5,2,5}; assert(min_lls(a_ll,3)==2 && max_lls(a_ll,3)==5 && argmin_lls(a_ll,3)==1 && argmax_lls(a_ll,3)==0);\ndouble a_double[]={5,2,5}; assert(min_doubles(a_double,3)==2 && max_doubles(a_double,3)==5 && argmin_doubles(a_double,3)==1 && argmax_doubles(a_double,3)==0);",
+    "symbols": [
+      "min_ints",
+      "max_ints",
+      "argmin_ints",
+      "argmax_ints",
+      "min_lls",
+      "max_lls",
+      "argmin_lls",
+      "argmax_lls",
+      "min_doubles",
+      "max_doubles",
+      "argmin_doubles",
+      "argmax_doubles"
+    ],
+    "entries": [
+      {
+        "id": "minmax",
+        "title": "最大值与最小值",
+        "symbols": [
+          "min_ints",
+          "min_lls",
+          "min_doubles",
+          "max_ints",
+          "max_lls",
+          "max_doubles"
+        ],
+        "summary": "返回数组最值。",
+        "example": "int a[] = {5, 2, 5};\nint x = max_ints(a, 3);",
+        "requirements": "非空数组，浮点元素有限。",
+        "complexity": "O(n)"
+      },
+      {
+        "id": "argminmax",
+        "title": "最值下标",
+        "symbols": [
+          "argmin_ints",
+          "argmin_lls",
+          "argmin_doubles",
+          "argmax_ints",
+          "argmax_lls",
+          "argmax_doubles"
+        ],
+        "summary": "返回最小值或最大值首次出现的下标。",
+        "example": "int a[] = {5, 2, 5};\nint p = argmax_ints(a, 3);",
+        "requirements": "非空数组，浮点元素有限。",
+        "returns": "从 0 开始的下标。",
+        "complexity": "O(n)"
+      }
+    ]
   },
   {
     "id": "statistics",
     "title": "均值、方差与标准差",
     "desc": "非空数组；方差为总体方差（除以 n），标准差为方差平方根。浮点输入有限。",
-    "sigs": [
-      "double mean_ints(const int *a, int n);",
-      "double variance_ints(const int *a, int n);",
-      "double stddev_ints(const int *a, int n);",
-      "double mean_lls(const long long *a, int n);",
-      "double variance_lls(const long long *a, int n);",
-      "double stddev_lls(const long long *a, int n);",
-      "double mean_doubles(const double *a,int n);",
-      "double variance_doubles(const double *a, int n);",
-      "double stddev_doubles(const double *a, int n);"
+    "example": "int a[] = {1, 3, 5};\ndouble v = variance_ints(a, 3);",
+    "test": "int a[]={1,3}; long long b[]={1,3}; double c[]={1,3}; assert(mean_ints(a,2)==2 && variance_ints(a,2)==1 && stddev_ints(a,2)==1); assert(mean_lls(b,2)==2 && variance_lls(b,2)==1 && stddev_lls(b,2)==1); assert(mean_doubles(c,2)==2 && variance_doubles(c,2)==1 && stddev_doubles(c,2)==1);",
+    "symbols": [
+      "mean_ints",
+      "variance_ints",
+      "stddev_ints",
+      "mean_lls",
+      "variance_lls",
+      "stddev_lls",
+      "mean_doubles",
+      "variance_doubles",
+      "stddev_doubles"
     ],
-    "example": "double v = variance_ints(a, n);",
-    "test": "int a[]={1,3}; long long b[]={1,3}; double c[]={1,3}; assert(mean_ints(a,2)==2 && variance_ints(a,2)==1 && stddev_ints(a,2)==1); assert(mean_lls(b,2)==2 && variance_lls(b,2)==1 && stddev_lls(b,2)==1); assert(mean_doubles(c,2)==2 && variance_doubles(c,2)==1 && stddev_doubles(c,2)==1);"
+    "entries": [
+      {
+        "id": "mean",
+        "title": "均值",
+        "symbols": [
+          "mean_ints",
+          "mean_lls",
+          "mean_doubles"
+        ],
+        "summary": "返回算术平均值。",
+        "example": "int a[] = {1, 3, 5};\ndouble m = mean_ints(a, 3);",
+        "requirements": "非空数组，浮点元素有限。",
+        "complexity": "O(n)"
+      },
+      {
+        "id": "variance",
+        "title": "方差与标准差",
+        "symbols": [
+          "variance_ints",
+          "variance_lls",
+          "variance_doubles",
+          "stddev_ints",
+          "stddev_lls",
+          "stddev_doubles"
+        ],
+        "summary": "返回总体方差（除以 n）或其平方根。",
+        "example": "int a[] = {1, 3, 5};\ndouble v = variance_ints(a, 3);\ndouble s = stddev_ints(a, 3);",
+        "requirements": "非空数组，浮点元素有限。",
+        "complexity": "O(n)"
+      }
+    ]
   },
   {
     "id": "median",
     "title": "中位数",
     "desc": "非空数组；复制后排序，不修改原数组，分配失败终止。浮点输入有限。",
-    "sigs": [
-      "double median_ints(const int *a, int n);",
-      "double median_lls(const long long *a, int n);",
-      "double median_doubles(const double *a, int n);"
-    ],
-    "example": "double m = median_ints(a, n);",
-    "test": "int a[]={3,1,2,4}; long long b[]={3,1,2,4}; double c[]={3,1,2,4}; assert(median_ints(a,4)==2.5 && a[0]==3); assert(median_lls(b,4)==2.5); assert(median_doubles(c,4)==2.5);"
+    "example": "int a[] = {3, 1, 2};\ndouble m = median_ints(a, 3);",
+    "test": "int a[]={3,1,2,4}; long long b[]={3,1,2,4}; double c[]={3,1,2,4}; assert(median_ints(a,4)==2.5 && a[0]==3); assert(median_lls(b,4)==2.5); assert(median_doubles(c,4)==2.5);",
+    "symbols": [
+      "median_ints",
+      "median_lls",
+      "median_doubles"
+    ]
   },
   {
     "id": "sort",
     "title": "数组排序",
     "desc": "原地排序；默认升序，desc 降序。浮点输入必须有限。比较器与函数一起复制。",
-    "sigs": [
-      "void sort_ints(int *a, int n);",
-      "void sort_ints_desc(int *a, int n);",
-      "void sort_lls(long long *a, int n);",
-      "void sort_lls_desc(long long *a, int n);",
-      "void sort_doubles(double *a, int n);",
-      "void sort_doubles_desc(double *a, int n);"
-    ],
-    "example": "sort_ints(a, n);",
-    "test": "int a_int[]={3,1,2}; sort_ints(a_int,3); assert(a_int[0]==1); sort_ints_desc(a_int,3); assert(a_int[0]==3);\nlong long a_ll[]={3,1,2}; sort_lls(a_ll,3); assert(a_ll[0]==1); sort_lls_desc(a_ll,3); assert(a_ll[0]==3);\ndouble a_double[]={3,1,2}; sort_doubles(a_double,3); assert(a_double[0]==1); sort_doubles_desc(a_double,3); assert(a_double[0]==3);"
+    "example": "int a[] = {3, 1, 2};\nsort_ints(a, 3);",
+    "test": "int a_int[]={3,1,2}; sort_ints(a_int,3); assert(a_int[0]==1); sort_ints_desc(a_int,3); assert(a_int[0]==3);\nlong long a_ll[]={3,1,2}; sort_lls(a_ll,3); assert(a_ll[0]==1); sort_lls_desc(a_ll,3); assert(a_ll[0]==3);\ndouble a_double[]={3,1,2}; sort_doubles(a_double,3); assert(a_double[0]==1); sort_doubles_desc(a_double,3); assert(a_double[0]==3);",
+    "symbols": [
+      "sort_ints",
+      "sort_ints_desc",
+      "sort_lls",
+      "sort_lls_desc",
+      "sort_doubles",
+      "sort_doubles_desc"
+    ]
   },
   {
     "id": "unique",
     "title": "冒泡排序与去重",
     "desc": "冒泡排序升序；unique_sorted 要求已排序，unique 保留首次出现顺序，返回去重后的有效长度。浮点有限。",
-    "sigs": [
-      "void bubble_sort_ints(int *a, int n);",
-      "int unique_sorted_ints(int *a, int n);",
-      "int unique_ints(int *a, int n);",
-      "int unique_sorted_lls(long long *a, int n);",
-      "int unique_lls(long long *a, int n);",
-      "int unique_sorted_doubles(double *a, int n);",
-      "int unique_doubles(double *a, int n);"
-    ],
-    "example": "bubble_sort_ints(a, n);\nn = unique_sorted_ints(a, n);",
-    "test": "int a[]={3,1,3}; bubble_sort_ints(a,3); assert(unique_sorted_ints(a,3)==2); long long b[]={3,1,3}; assert(unique_lls(b,3)==2); double c[]={3,1,3}; assert(unique_doubles(c,3)==2);"
+    "example": "int a[] = {3, 1, 3};\nbubble_sort_ints(a, 3);\nint n = unique_sorted_ints(a, 3);",
+    "test": "int a[]={3,1,3}; bubble_sort_ints(a,3); assert(unique_sorted_ints(a,3)==2); long long b[]={3,1,3}; assert(unique_lls(b,3)==2); double c[]={3,1,3}; assert(unique_doubles(c,3)==2);",
+    "symbols": [
+      "bubble_sort_ints",
+      "unique_sorted_ints",
+      "unique_ints",
+      "unique_sorted_lls",
+      "unique_lls",
+      "unique_sorted_doubles",
+      "unique_doubles"
+    ]
   },
   {
     "id": "argsort",
     "title": "间接排序",
     "desc": "不改原数组；order 为原下标，按值升序，同值按原下标。容量至少 n。",
-    "sigs": [
-      "void argsort_ints(const int *a, int n, int *order, size_t capacity);"
-    ],
     "example": "int a[] = {8, 3, 8, 2}, order[4];\nargsort_ints(a, 4, order, 4);",
-    "test": "int a[]={8,3,8,2},p[4]; argsort_ints(a,4,p,4); assert(p[0]==3 && p[1]==1 && p[2]==0 && p[3]==2);"
+    "test": "int a[]={8,3,8,2},p[4]; argsort_ints(a,4,p,4); assert(p[0]==3 && p[1]==1 && p[2]==0 && p[3]==2);",
+    "symbols": [
+      "argsort_ints"
+    ]
   },
   {
     "id": "linear",
     "title": "线性查找与计数",
     "desc": "查找返回首次出现的下标，不存在返回 -1；count 返回出现次数。浮点为精确比较。",
-    "sigs": [
-      "int linear_search_ints(const int *a, int n, int key);",
-      "int find_ints(const int *a, int n, int key);",
-      "int count_ints(const int *a, int n, int key);",
-      "int find_lls(const long long *a,int n,long long key);",
-      "int count_lls(const long long *a, int n, long long key);",
-      "int find_doubles(const double *a,int n,double key);",
-      "int count_doubles(const double *a, int n, double key);"
-    ],
-    "example": "int p = find_ints(a, n, 3);",
-    "test": "int a[]={2,3,3}; assert(find_ints(a,3,3)==1 && count_ints(a,3,3)==2); long long b[]={2,3,3}; assert(find_lls(b,3,3)==1 && count_lls(b,3,3)==2); double c[]={2,3,3}; assert(find_doubles(c,3,3)==1 && count_doubles(c,3,3)==2);"
+    "example": "int a[] = {2, 3, 3};\nint p = find_ints(a, 3, 3);",
+    "test": "int a[]={2,3,3}; assert(find_ints(a,3,3)==1 && count_ints(a,3,3)==2); long long b[]={2,3,3}; assert(find_lls(b,3,3)==1 && count_lls(b,3,3)==2); double c[]={2,3,3}; assert(find_doubles(c,3,3)==1 && count_doubles(c,3,3)==2);",
+    "symbols": [
+      "linear_search_ints",
+      "find_ints",
+      "count_ints",
+      "find_lls",
+      "count_lls",
+      "find_doubles",
+      "count_doubles"
+    ]
   },
   {
     "id": "search",
     "title": "有序数组查找",
     "desc": "升序数组；lower 返回首个 >= key 的位置，upper 返回首个 > key 的位置，不存在返回 n。binary 返回首次匹配或 -1。浮点比较为精确比较，不含 NaN。",
-    "sigs": [
-      "int lower_bound_ints(const int *a, int n, int key);",
-      "int upper_bound_ints(const int *a, int n, int key);",
-      "int binary_search_ints(const int *a, int n, int key);",
-      "int lower_bound_lls(const long long *a, int n, long long key);",
-      "int upper_bound_lls(const long long *a, int n, long long key);",
-      "int binary_search_lls(const long long *a, int n, long long key);",
-      "int lower_bound_doubles(const double *a, int n, double key);",
-      "int upper_bound_doubles(const double *a, int n, double key);",
-      "int binary_search_doubles(const double *a, int n, double key);"
-    ],
     "example": "int a[] = {1, 3, 3, 5};\nint p = binary_search_ints(a, 4, 3);",
-    "test": "int a_int[]={1,3,3,5}; assert(lower_bound_ints(a_int,4,3)==1 && upper_bound_ints(a_int,4,3)==3 && binary_search_ints(a_int,4,3)==1 && binary_search_ints(a_int,4,4)==-1);\nlong long a_ll[]={1,3,3,5}; assert(lower_bound_lls(a_ll,4,3)==1 && upper_bound_lls(a_ll,4,3)==3 && binary_search_lls(a_ll,4,3)==1 && binary_search_lls(a_ll,4,4)==-1);\ndouble a_double[]={1,3,3,5}; assert(lower_bound_doubles(a_double,4,3)==1 && upper_bound_doubles(a_double,4,3)==3 && binary_search_doubles(a_double,4,3)==1 && binary_search_doubles(a_double,4,4)==-1);"
+    "test": "int a_int[]={1,3,3,5}; assert(lower_bound_ints(a_int,4,3)==1 && upper_bound_ints(a_int,4,3)==3 && binary_search_ints(a_int,4,3)==1 && binary_search_ints(a_int,4,4)==-1);\nlong long a_ll[]={1,3,3,5}; assert(lower_bound_lls(a_ll,4,3)==1 && upper_bound_lls(a_ll,4,3)==3 && binary_search_lls(a_ll,4,3)==1 && binary_search_lls(a_ll,4,4)==-1);\ndouble a_double[]={1,3,3,5}; assert(lower_bound_doubles(a_double,4,3)==1 && upper_bound_doubles(a_double,4,3)==3 && binary_search_doubles(a_double,4,3)==1 && binary_search_doubles(a_double,4,4)==-1);",
+    "symbols": [
+      "lower_bound_ints",
+      "upper_bound_ints",
+      "binary_search_ints",
+      "lower_bound_lls",
+      "upper_bound_lls",
+      "binary_search_lls",
+      "lower_bound_doubles",
+      "upper_bound_doubles",
+      "binary_search_doubles"
+    ],
+    "entries": [
+      {
+        "id": "bounds",
+        "title": "二分边界",
+        "symbols": [
+          "lower_bound_ints",
+          "lower_bound_lls",
+          "lower_bound_doubles",
+          "upper_bound_ints",
+          "upper_bound_lls",
+          "upper_bound_doubles"
+        ],
+        "summary": "lower_bound 返回首个不小于 key 的下标，upper_bound 返回首个大于 key 的下标。",
+        "example": "int a[] = {1, 3, 3, 5};\nint l = lower_bound_ints(a, 4, 3);\nint r = upper_bound_ints(a, 4, 3);",
+        "returns": "不存在时返回 n；[l,r) 为匹配范围。",
+        "requirements": "升序数组；浮点不含 NaN。",
+        "complexity": "O(log n)"
+      },
+      {
+        "id": "binary",
+        "title": "二分查找",
+        "symbols": [
+          "binary_search_ints",
+          "binary_search_lls",
+          "binary_search_doubles"
+        ],
+        "summary": "返回 key 首次出现的位置。",
+        "example": "int a[] = {1, 3, 3, 5};\nint p = binary_search_ints(a, 4, 3);",
+        "returns": "首次匹配下标，不存在返回 -1。",
+        "requirements": "升序数组；浮点为精确比较。",
+        "complexity": "O(log n)"
+      }
+    ]
   },
   {
     "id": "sequence",
     "title": "连续子段与序列",
     "desc": "最大连续子段和要求非空；最长相等/递增 1 连续段允许空数组。max_forward_diff_ints 最大化 a[i]-a[j]（i<j）。 max_forward_diff 至少两个元素。",
-    "sigs": [
-      "long long max_subarray_sum_ints(const int *a, int n);",
-      "int longest_equal_run_ints(const int *a, int n);",
-      "int longest_plus_one_run_ints(const int *a, int n);",
-      "long long max_forward_diff_ints(const int *a, int n);"
-    ],
-    "example": "long long best = max_subarray_sum_ints(a, n);",
-    "test": "int a[]={-2,3,4,-1}; assert(max_subarray_sum_ints(a,4)==7 && longest_plus_one_run_ints(a,4)==2 && longest_equal_run_ints(a,4)==1 && max_forward_diff_ints(a,4)==5);"
+    "example": "int a[] = {-2, 3, 4, -1};\nlong long best = max_subarray_sum_ints(a, 4);",
+    "test": "int a[]={-2,3,4,-1}; assert(max_subarray_sum_ints(a,4)==7 && longest_plus_one_run_ints(a,4)==2 && longest_equal_run_ints(a,4)==1 && max_forward_diff_ints(a,4)==5);",
+    "symbols": [
+      "max_subarray_sum_ints",
+      "longest_equal_run_ints",
+      "longest_plus_one_run_ints",
+      "max_forward_diff_ints"
+    ]
   },
   {
     "id": "prefix",
     "title": "前缀和",
     "desc": "原版整数前缀和。prefix 容量至少 n+1；区间为左闭右开 [begin,end)，end 不超过原数组长度。",
-    "sigs": [
-      "void build_prefix_ints(const int *a, int n, long long *prefix, size_t capacity);",
-      "long long prefix_range_sum(const long long *prefix, int begin, int end);"
-    ],
     "example": "int a[] = {1, 2, 3};\nlong long p[4];\nbuild_prefix_ints(a, 3, p, 4);\nlong long s = prefix_range_sum(p, 1, 3);",
-    "test": "int a[]={1,2,3}; long long p[4]; build_prefix_ints(a,3,p,4); assert(prefix_range_sum(p,1,3)==5);"
+    "test": "int a[]={1,2,3}; long long p[4]; build_prefix_ints(a,3,p,4); assert(prefix_range_sum(p,1,3)==5);",
+    "symbols": [
+      "build_prefix_ints",
+      "prefix_range_sum"
+    ]
   },
   {
     "id": "difference",
     "title": "差分数组",
     "desc": "差分数组容量至少 n+1，更新区间左闭右开；所有中间整数计算须在 long long 范围内。",
-    "sigs": [
-      "void build_diff_ints(const int *a, int n, long long *difference, size_t capacity);",
-      "void diff_range_add(long long *difference, int n, int begin, int end, long long delta);",
-      "void diff_to_lls(const long long *difference, int n, long long *out, size_t capacity);"
-    ],
-    "example": "long long d[101], b[100];\nbuild_diff_ints(a, n, d, 101);\ndiff_range_add(d, n, 1, 3, 5);\ndiff_to_lls(d, n, b, 100);",
-    "test": "int a[]={1,2,3}; long long d[4],b[3]; build_diff_ints(a,3,d,4); diff_range_add(d,3,1,3,5); diff_to_lls(d,3,b,3); assert(b[0]==1 && b[1]==7 && b[2]==8);"
+    "example": "int a[] = {1, 2, 3};\nlong long d[4], b[3];\nbuild_diff_ints(a, 3, d, 4);\ndiff_range_add(d, 3, 1, 3, 5);\ndiff_to_lls(d, 3, b, 3);",
+    "test": "int a[]={1,2,3}; long long d[4],b[3]; build_diff_ints(a,3,d,4); diff_range_add(d,3,1,3,5); diff_to_lls(d,3,b,3); assert(b[0]==1 && b[1]==7 && b[2]==8);",
+    "symbols": [
+      "build_diff_ints",
+      "diff_range_add",
+      "diff_to_lls"
+    ]
   },
   {
     "id": "frequency",
     "title": "频数统计",
     "desc": "值域 0..max_value，频数数组容量至少 max_value+1；max_value 小于 INT_MAX。",
-    "sigs": [
-      "void frequency_ints(const int *values, int n, int *frequency, int max_value, size_t capacity);"
-    ],
-    "example": "int f[101];\nfrequency_ints(a, n, f, 100, 101);",
-    "test": "int a[]={1,2,1},f[3]; frequency_ints(a,3,f,2,3); assert(f[0]==0 && f[1]==2 && f[2]==1);"
+    "example": "int a[] = {1, 2, 1}, f[101];\nfrequency_ints(a, 3, f, 100, 101);",
+    "test": "int a[]={1,2,1},f[3]; frequency_ints(a,3,f,2,3); assert(f[0]==0 && f[1]==2 && f[2]==1);",
+    "symbols": [
+      "frequency_ints"
+    ]
   },
   {
     "id": "strings",
     "title": "字符串基础操作",
     "desc": "按字节处理 NUL 结尾字符串。子串查找可选择重叠计数；模式非空。去重保留首次出现顺序。",
-    "sigs": [
-      "void str_reverse(char *s);",
-      "void str_lower(char *s);",
-      "void str_upper(char *s);",
-      "void str_trim(char *s);",
-      "bool str_is_palindrome(const char *s);",
-      "int str_count_char(const char *s, char key);",
-      "int str_count_substr(const char *s, const char *needle, bool overlapping);",
-      "int str_longest_char_run(const char *s, char target);",
-      "void str_sort_chars(char *s);",
-      "int str_unique_chars(char *s);"
-    ],
     "example": "char s[] = \"  AbC  \";\nstr_trim(s);\nstr_lower(s);",
-    "test": "char s[]=\"  AbC  \"; str_trim(s); str_lower(s); assert(!strcmp(s,\"abc\")); str_reverse(s); assert(!strcmp(s,\"cba\")); str_sort_chars(s); assert(!strcmp(s,\"abc\")); assert(str_count_substr(\"aaaa\",\"aa\",true)==3 && str_is_palindrome(\"aba\") && str_longest_char_run(\"aabbba\",'b')==3);"
+    "test": "char s[]=\"  AbC  \"; str_trim(s); str_lower(s); assert(!strcmp(s,\"abc\")); str_reverse(s); assert(!strcmp(s,\"cba\")); str_sort_chars(s); assert(!strcmp(s,\"abc\")); assert(str_count_substr(\"aaaa\",\"aa\",true)==3 && str_is_palindrome(\"aba\") && str_longest_char_run(\"aabbba\",'b')==3);",
+    "symbols": [
+      "str_reverse",
+      "str_lower",
+      "str_upper",
+      "str_trim",
+      "str_is_palindrome",
+      "str_count_char",
+      "str_count_substr",
+      "str_longest_char_run",
+      "str_sort_chars",
+      "str_unique_chars"
+    ]
   },
   {
     "id": "stringedit",
     "title": "字符串编辑",
     "desc": "插入、删除、替换均原地修改，容量含 NUL；text、needle、replacement 不得与目标重叠。替换按非重叠匹配。",
-    "sigs": [
-      "void str_insert(char *s, int pos, const char *text, size_t capacity);",
-      "void str_erase(char *s, int pos, int count);",
-      "int str_replace_char(char *s, char old_char, char new_char);",
-      "int str_remove_char(char *s, char key);",
-      "int str_replace_all(char *s, const char *needle, const char *replacement, size_t capacity);"
-    ],
     "example": "char s[100] = \"abc\";\nstr_insert(s, 1, \"XY\", 100);",
-    "test": "char s[32]=\"abc\"; str_insert(s,1,\"XY\",32); assert(!strcmp(s,\"aXYbc\")); str_erase(s,1,2); assert(!strcmp(s,\"abc\")); assert(str_replace_all(s,\"b\",\"zz\",32)==1 && !strcmp(s,\"azzc\")); assert(str_remove_char(s,'z')==2 && !strcmp(s,\"ac\"));"
+    "test": "char s[32]=\"abc\"; str_insert(s,1,\"XY\",32); assert(!strcmp(s,\"aXYbc\")); str_erase(s,1,2); assert(!strcmp(s,\"abc\")); assert(str_replace_all(s,\"b\",\"zz\",32)==1 && !strcmp(s,\"azzc\")); assert(str_remove_char(s,'z')==2 && !strcmp(s,\"ac\"));",
+    "symbols": [
+      "str_insert",
+      "str_erase",
+      "str_replace_char",
+      "str_remove_char",
+      "str_replace_all"
+    ]
   },
   {
     "id": "split",
     "title": "字符串拆分与连接",
     "desc": "二维字符数组显式提供行数与行宽，传入 (char *)rows；按分隔符拆分保留空字段，按空白拆分忽略连续空白；连接容量含 NUL。 输出各行必须有足够空间；连接输入必须以 NUL 结尾，且不与目标重叠。",
-    "sigs": [
-      "int str_split(const char *text, const char *delimiter, char *out_rows, size_t rows, size_t width);",
-      "int str_split_whitespace(const char *text, char *out_rows, size_t rows, size_t width);",
-      "void str_join(const char *rows, int n, size_t row_capacity, size_t width, const char *delimiter, char *output, size_t capacity);"
-    ],
     "example": "char rows[10][20], s[100];\nint n = str_split(\"a,b\", \",\", (char *)rows, 10, 20);\nstr_join((const char *)rows, n, 10, 20, \"-\", s, 100);",
-    "test": "char a[5][8],s[40]; int n=str_split(\"a,,b\",\",\",(char*)a,5,8); assert(n==3 && !strcmp(a[1],\"\")); str_join((const char*)a,n,5,8,\"-\",s,40); assert(!strcmp(s,\"a--b\")); assert(str_split_whitespace(\" a  b \",(char*)a,5,8)==2);"
+    "test": "char a[5][8],s[40]; int n=str_split(\"a,,b\",\",\",(char*)a,5,8); assert(n==3 && !strcmp(a[1],\"\")); str_join((const char*)a,n,5,8,\"-\",s,40); assert(!strcmp(s,\"a--b\")); assert(str_split_whitespace(\" a  b \",(char*)a,5,8)==2);",
+    "symbols": [
+      "str_split",
+      "str_split_whitespace",
+      "str_join"
+    ]
   },
   {
     "id": "integer",
     "title": "整数运算",
     "desc": "gcd/lcm 支持负数；普通幂中间乘积须可表示；阶乘 n 为 0..20。模快速幂保留防中间乘积溢出的算法。",
-    "sigs": [
-      "unsigned long long gcd(long long a, long long b);",
-      "unsigned long long lcm(long long a, long long b);",
-      "long long int_pow(long long base, unsigned int exponent);",
-      "long long factorial_basic(int n);",
-      "bool is_prime(long long n);",
-      "long long mod_pow(long long base, unsigned long long exponent, long long modulus);"
-    ],
     "example": "unsigned long long g = gcd(12, 18);\nlong long x = mod_pow(2, 10, 1000);",
-    "test": "assert(gcd(-12,18)==6 && gcd(LLONG_MIN,0)==(1ULL<<63) && lcm(12,18)==36 && int_pow(2,10)==1024 && factorial_basic(5)==120 && is_prime(97) && !is_prime(1) && mod_pow(2,10,1000)==24);"
+    "test": "assert(gcd(-12,18)==6 && gcd(LLONG_MIN,0)==(1ULL<<63) && lcm(12,18)==36 && int_pow(2,10)==1024 && factorial_basic(5)==120 && is_prime(97) && !is_prime(1) && mod_pow(2,10,1000)==24);",
+    "symbols": [
+      "gcd",
+      "lcm",
+      "int_pow",
+      "factorial_basic",
+      "is_prime",
+      "mod_pow"
+    ],
+    "entries": [
+      {
+        "id": "gcd_lcm",
+        "title": "最大公约数与最小公倍数",
+        "symbols": [
+          "gcd",
+          "lcm"
+        ],
+        "summary": "计算非负的最大公约数、最小公倍数。",
+        "example": "unsigned long long g = gcd(-12, 18);\nunsigned long long l = lcm(12, 18);",
+        "requirements": "最小公倍数须可由 unsigned long long 表示；任一为 0 时 lcm 为 0。"
+      },
+      {
+        "id": "power",
+        "title": "整数幂与阶乘",
+        "symbols": [
+          "int_pow",
+          "factorial_basic"
+        ],
+        "summary": "整数快速幂与普通阶乘。",
+        "example": "long long p = int_pow(2, 10);\nlong long f = factorial_basic(10);",
+        "requirements": "幂的中间乘积须可表示；阶乘 n 为 0..20。"
+      },
+      {
+        "id": "prime",
+        "title": "质数判断",
+        "symbols": [
+          "is_prime"
+        ],
+        "summary": "试除判断一个整数是否为质数。",
+        "example": "bool p = is_prime(97);",
+        "returns": "n 小于 2 时为 false。",
+        "complexity": "O(sqrt(n))"
+      },
+      {
+        "id": "mod_power",
+        "title": "模快速幂",
+        "symbols": [
+          "mod_pow"
+        ],
+        "summary": "计算 base 的 exponent 次幂对 modulus 的非负余数。",
+        "example": "long long x = mod_pow(2, 10, 1000);",
+        "requirements": "modulus > 0；保留避免中间乘积溢出的模乘算法。"
+      }
+    ]
   },
   {
     "id": "sieve",
     "title": "埃氏筛",
     "desc": "flags 容量至少 limit+1，0 与 1 非质数；limit 非负且小于 INT_MAX。",
-    "sigs": [
-      "void sieve_primes(unsigned char *flags, int limit, size_t capacity);"
-    ],
     "example": "unsigned char flags[101];\nsieve_primes(flags, 100, 101);",
-    "test": "unsigned char a[11]; sieve_primes(a,10,11); assert(a[2] && a[7] && !a[0] && !a[1] && !a[9]);"
+    "test": "unsigned char a[11]; sieve_primes(a,10,11); assert(a[2] && a[7] && !a[0] && !a[1] && !a[9]);",
+    "symbols": [
+      "sieve_primes"
+    ]
   },
   {
     "id": "bits",
     "title": "位运算",
     "desc": "按 64 位无符号整数处理，位下标 0..63。最低/最高置位对 0 返回 -1。",
-    "sigs": [
-      "int bit_get(unsigned long long x, int bit);",
-      "unsigned long long bit_set(unsigned long long x, int bit);",
-      "unsigned long long bit_clear(unsigned long long x, int bit);",
-      "unsigned long long bit_toggle(unsigned long long x, int bit);",
-      "int bit_count(unsigned long long x);",
-      "bool is_power_of_two(unsigned long long x);",
-      "int bit_lowest_set_index(unsigned long long x);",
-      "int bit_highest_set_index(unsigned long long x);",
-      "unsigned long long bit_rotate_left(unsigned long long x, int count);"
-    ],
     "example": "unsigned long long x = bit_set(0, 3);",
-    "test": "assert(bit_get(8,3)==1 && bit_set(0,3)==8 && bit_clear(8,3)==0 && bit_toggle(8,3)==0 && bit_count(7)==3 && is_power_of_two(8) && bit_lowest_set_index(12)==2 && bit_highest_set_index(12)==3 && bit_rotate_left(1,1)==2);"
+    "test": "assert(bit_get(8,3)==1 && bit_set(0,3)==8 && bit_clear(8,3)==0 && bit_toggle(8,3)==0 && bit_count(7)==3 && is_power_of_two(8) && bit_lowest_set_index(12)==2 && bit_highest_set_index(12)==3 && bit_rotate_left(1,1)==2);",
+    "symbols": [
+      "bit_get",
+      "bit_set",
+      "bit_clear",
+      "bit_toggle",
+      "bit_count",
+      "is_power_of_two",
+      "bit_lowest_set_index",
+      "bit_highest_set_index",
+      "bit_rotate_left"
+    ]
   },
   {
     "id": "base",
     "title": "进制转换与数位",
     "desc": "进制 2..36，字符支持大小写；转换输出须有足够容量。数位按绝对值处理；int_digit_at 从低位开始。digits_to_int 接受非负数位。",
-    "sigs": [
-      "long long base_to_int(const char *s, int base);",
-      "void int_to_base(long long value, int base, char *out, size_t capacity);",
-      "int int_digit_count(long long n, int base);",
-      "int int_digit_sum(long long n, int base);",
-      "int int_digit_at(long long n, int base, int position);",
-      "int int_to_digits(long long value,int base, int *out,size_t capacity);",
-      "long long digits_to_int(const int *digits,int n,int base);",
-      "long long int_reverse_digits(long long n);"
-    ],
     "example": "char s[70];\nint_to_base(-255, 16, s, 70);",
-    "test": "char s[70]; int_to_base(-255,16,s,70); assert(!strcmp(s,\"-ff\") && base_to_int(s,16)==-255); int a[64]; int n=int_to_digits(123,10,a,64); assert(n==3 && digits_to_int(a,n,10)==123 && int_digit_count(123,10)==3 && int_digit_sum(123,10)==6 && int_digit_at(123,10,0)==3 && int_reverse_digits(-120)==-21);"
+    "test": "char s[70]; int_to_base(-255,16,s,70); assert(!strcmp(s,\"-ff\") && base_to_int(s,16)==-255); int a[64]; int n=int_to_digits(123,10,a,64); assert(n==3 && digits_to_int(a,n,10)==123 && int_digit_count(123,10)==3 && int_digit_sum(123,10)==6 && int_digit_at(123,10,0)==3 && int_reverse_digits(-120)==-21);",
+    "symbols": [
+      "base_to_int",
+      "int_to_base",
+      "int_digit_count",
+      "int_digit_sum",
+      "int_digit_at",
+      "int_to_digits",
+      "digits_to_int",
+      "int_reverse_digits"
+    ]
   },
   {
     "id": "numeric",
     "title": "数值计算",
     "desc": "浮点比较支持绝对和相对误差；round_digits 保留 -15..15 位；求根要求连续函数与异号端点；first_true 在左闭右开区间查找单调判定首次为真。多项式系数从常数项起，中间整数运算须可表示。",
-    "sigs": [
-      "bool nearly_equal(double a, double b, double absolute_tolerance, double relative_tolerance);",
-      "double round_digits(double value, int digits);",
-      "double bisect_root(double (*f)(double), double left, double right, double tolerance, int iterations);",
-      "int first_true_int(int begin, int end, bool (*predicate)(int));",
-      "long long poly_eval_lls(const long long *coefficients, int count, long long x);"
-    ],
     "example": "double x = round_digits(3.14159, 2);",
     "test": "long long a[]={1,2,3}; assert(nearly_equal(1,1.00001,0.001,0) && fabs(round_digits(3.14159,2)-3.14)<1e-9 && poly_eval_lls(a,3,2)==17 && fabs(bisect_root(root_f,0,2,1e-8,100)-sqrt(2))<1e-7 && first_true_int(-10,10,pred)==3);",
-    "prelude": "double root_f(double x) { return x*x-2; }\nbool pred(int x) { return x>=3; }\n"
+    "prelude": "double root_f(double x) { return x*x-2; }\nbool pred(int x) { return x>=3; }\n",
+    "symbols": [
+      "nearly_equal",
+      "round_digits",
+      "bisect_root",
+      "first_true_int",
+      "poly_eval_lls"
+    ],
+    "entries": [
+      {
+        "id": "float_compare",
+        "title": "浮点比较与四舍五入",
+        "symbols": [
+          "nearly_equal",
+          "round_digits"
+        ],
+        "summary": "使用绝对/相对误差比较；按十进制小数位舍入。",
+        "example": "bool b = nearly_equal(1, 1.00001, 0.001, 0);\ndouble x = round_digits(3.14159, 2);",
+        "requirements": "输入有限，容差非负；digits 为 -15..15。"
+      },
+      {
+        "id": "root",
+        "title": "二分求根",
+        "symbols": [
+          "bisect_root"
+        ],
+        "summary": "在异号端点之间二分逼近连续函数的零点。",
+        "example": "double x = bisect_root(f, 0, 2, 1e-8, 100);",
+        "prelude": "double f(double x) { return x*x - 2; }",
+        "requirements": "连续函数，端点夹根，容差为正，迭代次数为正。",
+        "parameters": "f 为函数指针，tolerance 为容差，iterations 为最大迭代次数。"
+      },
+      {
+        "id": "first_true",
+        "title": "二分答案",
+        "symbols": [
+          "first_true_int"
+        ],
+        "summary": "在左闭右开区间内查找单调判定首次为真。",
+        "example": "int x = first_true_int(-10, 10, predicate);",
+        "prelude": "bool predicate(int x) { return x >= 3; }",
+        "returns": "首个满足条件的整数；无解时返回 end。",
+        "requirements": "predicate 在区间内先假后真。",
+        "complexity": "O(log(end-begin)) 次判定"
+      },
+      {
+        "id": "polynomial",
+        "title": "多项式求值",
+        "symbols": [
+          "poly_eval_lls"
+        ],
+        "summary": "使用 Horner 法求值，系数从常数项到最高次。",
+        "example": "long long a[] = {1, 2, 3};\nlong long y = poly_eval_lls(a, 3, 2);",
+        "requirements": "count > 0；中间整数乘加须可表示。",
+        "complexity": "O(count)"
+      }
+    ]
   },
   {
     "id": "complex",
     "title": "复数运算",
     "desc": "实部 re、虚部 im；除数非零。输出为实部、空格、虚部。",
-    "sigs": [
-      "Complex complex_new(double real, double imaginary);",
-      "Complex complex_add(Complex a, Complex b);",
-      "Complex complex_sub(Complex a, Complex b);",
-      "Complex complex_mul(Complex a, Complex b);",
-      "Complex complex_div(Complex a, Complex b);",
-      "double complex_abs(Complex z);",
-      "void complex_print(Complex z, int digits, const char *end);"
-    ],
     "example": "Complex a = complex_new(1, 2);\nComplex b = complex_mul(a, a);",
-    "test": "Complex a=complex_new(1,2), b=complex_mul(a,a); assert(b.re==-3 && b.im==4 && complex_abs(complex_new(3,4))==5); b=complex_div(a,a); assert(b.re==1 && b.im==0);"
-  },
-  {
-    "id": "enumeration",
-    "title": "排列与组合迭代",
-    "desc": "0 <= r <= n <= EXAM_ENUM_CAP；indices 为下标序列，next 返回是否存在下一项，首次调用获得第一项。",
-    "sigs": [
-      "Combination combination_new(int n, int r);",
-      "bool combination_next(Combination *it);",
-      "Permutation permutation_new(int n, int r);",
-      "bool permutation_next(Permutation *it);"
-    ],
-    "example": "Combination it = combination_new(5, 2);\nwhile (combination_next(&it)) {\n    for (int i = 0; i < it.r; ++i)\n        printf(\"%s%d\", i ? \" \" : \"\", it.indices[i]);\n    putchar('\\n');\n}",
-    "test": "Combination c=combination_new(4,2); int k=0; while(combination_next(&c))++k; assert(k==6); Permutation p=permutation_new(4,2); k=0; while(permutation_next(&p))++k; assert(k==12);"
+    "test": "Complex a=complex_new(1,2), b=complex_mul(a,a); assert(b.re==-3 && b.im==4 && complex_abs(complex_new(3,4))==5); b=complex_div(a,a); assert(b.re==1 && b.im==0);",
+    "symbols": [
+      "complex_new",
+      "complex_add",
+      "complex_sub",
+      "complex_mul",
+      "complex_div",
+      "complex_abs",
+      "complex_print"
+    ]
   },
   {
     "id": "bigint",
     "title": "高精度整数",
     "desc": "带符号十进制，EXAM_BIGINT_CAP 为最大位数；运算容量不足终止。先初始化；支持输出与输入别名，divmod 的商与余数必须不同，除数非零；商向零截断。依赖初始模板 read_word。 零的 sign=0、len=1；d 从低位起存储，每位 0..9。",
-    "sigs": [
-      "void bigint_zero(BigInt *out);",
-      "void bigint_from_str(BigInt *out, const char *text);",
-      "void bigint_from_ll(BigInt *out, long long value);",
-      "void bigint_to_str(const BigInt *a, char *out, size_t capacity);",
-      "void bigint_print(const BigInt *a, const char *end);",
-      "int bigint_compare(const BigInt *a, const BigInt *b);",
-      "void bigint_add(BigInt *out, const BigInt *a, const BigInt *b);",
-      "void bigint_sub(BigInt *out, const BigInt *a, const BigInt *b);",
-      "void bigint_mul(BigInt *out, const BigInt *a, const BigInt *b);",
-      "void bigint_mul_small(BigInt *out, const BigInt *a, int factor);",
-      "void bigint_div_small(BigInt *quotient, int *remainder, const BigInt *a, int divisor);",
-      "void bigint_divmod(BigInt *quotient, BigInt *remainder, const BigInt *a, const BigInt *b);",
-      "void bigint_factorial(BigInt *out, int n);",
-      "bool try_read_bigint(BigInt *out);",
-      "void read_bigint(BigInt *out);"
-    ],
     "example": "BigInt a, b, c;\nbigint_from_str(&a, \"12345678901234567890\");\nbigint_from_ll(&b, 2);\nbigint_mul(&c, &a, &b);\nbigint_print(&c, \"\\n\");",
-    "test": "BigInt a,b,c,q,r; char s[64]; bigint_from_ll(&a,-17); bigint_from_ll(&b,5); bigint_divmod(&q,&r,&a,&b); bigint_to_str(&q,s,64); assert(!strcmp(s,\"-3\")); bigint_to_str(&r,s,64); assert(!strcmp(s,\"-2\")); bigint_mul_small(&c,&a,-2); bigint_to_str(&c,s,64); assert(!strcmp(s,\"34\")); int rem; bigint_div_small(&q,&rem,&a,-5); bigint_to_str(&q,s,64); assert(!strcmp(s,\"3\") && rem==-2); bigint_factorial(&c,10); bigint_to_str(&c,s,64); assert(!strcmp(s,\"3628800\"));"
+    "test": "BigInt a,b,c,q,r; char s[64]; bigint_from_ll(&a,-17); bigint_from_ll(&b,5); bigint_divmod(&q,&r,&a,&b); bigint_to_str(&q,s,64); assert(!strcmp(s,\"-3\")); bigint_to_str(&r,s,64); assert(!strcmp(s,\"-2\")); bigint_mul_small(&c,&a,-2); bigint_to_str(&c,s,64); assert(!strcmp(s,\"34\")); int rem; bigint_div_small(&q,&rem,&a,-5); bigint_to_str(&q,s,64); assert(!strcmp(s,\"3\") && rem==-2); bigint_factorial(&c,10); bigint_to_str(&c,s,64); assert(!strcmp(s,\"3628800\"));",
+    "symbols": [
+      "bigint_zero",
+      "bigint_from_str",
+      "bigint_from_ll",
+      "bigint_to_str",
+      "bigint_print",
+      "bigint_compare",
+      "bigint_add",
+      "bigint_sub",
+      "bigint_mul",
+      "bigint_mul_small",
+      "bigint_div_small",
+      "bigint_divmod",
+      "bigint_factorial",
+      "try_read_bigint",
+      "read_bigint"
+    ],
+    "entries": [
+      {
+        "id": "bigint_init",
+        "title": "高精度构造与输入",
+        "symbols": [
+          "bigint_zero",
+          "bigint_from_str",
+          "bigint_from_ll",
+          "try_read_bigint",
+          "read_bigint"
+        ],
+        "summary": "构造带符号十进制大整数或从输入读取。",
+        "example": "BigInt a, b;\nbigint_from_str(&a, \"12345678901234567890\");\nbigint_from_ll(&b, -2);",
+        "requirements": "EXAM_BIGINT_CAP 为最大位数；输入为十进制整数，可带正负号。",
+        "returns": "try_read_bigint 在正常 EOF 时返回 false。",
+        "description": "BigInt 的 sign 为 -1/0/1，len 为有效位数，d 从低位起存储。零为 sign=0、len=1。读入依赖初始模板 read_word。"
+      },
+      {
+        "id": "bigint_format",
+        "title": "高精度转换与输出",
+        "symbols": [
+          "bigint_to_str",
+          "bigint_print"
+        ],
+        "summary": "转换成字符串或直接输出。",
+        "example": "BigInt a;\nbigint_from_ll(&a, -123);\nchar s[32];\nbigint_to_str(&a, s, 32);\nbigint_print(&a, \"\\n\");",
+        "requirements": "字符串容量包含负号与 NUL。"
+      },
+      {
+        "id": "bigint_comparison",
+        "title": "高精度比较",
+        "symbols": [
+          "bigint_compare"
+        ],
+        "summary": "比较两个带符号高精度整数。",
+        "example": "BigInt a, b;\nbigint_from_ll(&a, -2);\nbigint_from_ll(&b, 3);\nint p = bigint_compare(&a, &b);",
+        "returns": "小于为负，相等为 0，大于为正。"
+      },
+      {
+        "id": "bigint_addsub",
+        "title": "高精度加减法",
+        "symbols": [
+          "bigint_add",
+          "bigint_sub"
+        ],
+        "summary": "带符号加减，结果写入 out。",
+        "example": "BigInt a, b, c;\nbigint_from_str(&a, \"12345678901234567890\");\nbigint_from_ll(&b, 2);\nbigint_add(&c, &a, &b);\nbigint_sub(&c, &c, &b);",
+        "requirements": "输入已初始化，容量足够；输出允许与输入同一对象。"
+      },
+      {
+        "id": "bigint_multiply",
+        "title": "高精度乘法",
+        "symbols": [
+          "bigint_mul",
+          "bigint_mul_small"
+        ],
+        "summary": "高精度相乘或乘 int。",
+        "example": "BigInt a, b, c;\nbigint_from_ll(&a, 123);\nbigint_from_ll(&b, -45);\nbigint_mul(&c, &a, &b);\nbigint_mul_small(&c, &c, 2);",
+        "requirements": "结果位数不得超过 EXAM_BIGINT_CAP；允许输出别名。",
+        "complexity": "普通乘法 O(a.len × b.len)，乘小整数近似线性。"
+      },
+      {
+        "id": "bigint_divide",
+        "title": "高精度除法",
+        "symbols": [
+          "bigint_div_small",
+          "bigint_divmod"
+        ],
+        "summary": "求商与余数；商向零截断，余数符号同被除数或为零。",
+        "example": "BigInt a, b, q, r;\nbigint_from_ll(&a, -17);\nbigint_from_ll(&b, 5);\nbigint_divmod(&q, &r, &a, &b);",
+        "requirements": "除数非零；商与余数必须是不同对象。"
+      },
+      {
+        "id": "bigint_fact",
+        "title": "高精度阶乘",
+        "symbols": [
+          "bigint_factorial"
+        ],
+        "summary": "计算非负整数的阶乘。",
+        "example": "BigInt a;\nbigint_factorial(&a, 100);\nbigint_print(&a, \"\\n\");",
+        "requirements": "n >= 0，结果位数须在容量内。"
+      }
+    ]
   },
   {
     "id": "date",
     "title": "日期计算",
     "desc": "公历 1..9999 年；序号从 0001-01-01 的 0 开始。date_diff 为 b-a，打印支持 %Y %m %d、%-Y %-m %-d 和 %%；read 依赖模板。",
-    "sigs": [
-      "bool date_is_leap(int year);",
-      "int date_days_in_month(int year, int month);",
-      "bool date_valid(Date x);",
-      "Date date_new(int year, int month, int day);",
-      "Date date_read(void);",
-      "int date_day_of_year(Date x);",
-      "int date_to_serial(Date x);",
-      "Date date_from_serial(int serial);",
-      "Date date_add_days(Date x, int delta);",
-      "int date_diff(Date a, Date b);",
-      "int date_compare(Date a, Date b);",
-      "void date_print(Date x, const char *format, const char *end);"
-    ],
     "example": "Date d = date_new(2024, 2, 28);\nd = date_add_days(d, 1);\ndate_print(d, \"%Y-%m-%d\", \"\\n\");",
     "test": "Date a=date_new(2024,2,28),b=date_add_days(a,1); assert(b.day==29 && date_diff(a,b)==1 && date_compare(a,b)==-1 && date_to_serial(date_new(1,1,1))==0); date_print(b,\"%Y-%m-%d\",\"\\n\");",
-    "output": "2024-02-29\n"
+    "output": "2024-02-29\n",
+    "symbols": [
+      "date_is_leap",
+      "date_days_in_month",
+      "date_valid",
+      "date_new",
+      "date_read",
+      "date_day_of_year",
+      "date_to_serial",
+      "date_from_serial",
+      "date_add_days",
+      "date_diff",
+      "date_compare",
+      "date_print"
+    ],
+    "entries": [
+      {
+        "id": "date_basic",
+        "title": "日期构造与合法性",
+        "symbols": [
+          "date_is_leap",
+          "date_days_in_month",
+          "date_valid",
+          "date_new",
+          "date_read"
+        ],
+        "summary": "判断闰年、月天数，构造或读取日期。",
+        "example": "Date d = date_new(2024, 2, 29);\nbool ok = date_valid(d);",
+        "requirements": "公历 1..9999 年。date_read 读取年、月、日三个整数。"
+      },
+      {
+        "id": "date_calculation",
+        "title": "日期序号与加减",
+        "symbols": [
+          "date_day_of_year",
+          "date_to_serial",
+          "date_from_serial",
+          "date_add_days",
+          "date_diff",
+          "date_compare"
+        ],
+        "summary": "计算年内日序、日期序号、偏移和比较。",
+        "example": "Date a = date_new(2024, 2, 28);\nDate b = date_add_days(a, 1);\nint n = date_diff(a, b);",
+        "returns": "年内日序从 1 开始；日期序号从 0001-01-01 的 0 开始；diff 为 b-a。"
+      },
+      {
+        "id": "date_format",
+        "title": "日期格式化输出",
+        "symbols": [
+          "date_print"
+        ],
+        "summary": "按照指定格式输出日期。",
+        "example": "Date d = date_new(2024, 2, 29);\ndate_print(d, \"%Y-%m-%d\", \"\\n\");",
+        "description": "支持 %Y %m %d、%-Y %-m %-d 和 %%；带减号的格式不补零。"
+      }
+    ]
   },
   {
     "id": "time",
     "title": "时刻计算",
     "desc": "24 小时制；加秒按日循环，diff 为 b-a，不自动跨日。打印支持 %H %M %S、%-H %-M %-S 和 %%；read 依赖模板。",
-    "sigs": [
-      "bool time_valid(Time t);",
-      "Time time_new(int h, int m, int s);",
-      "Time time_read(void);",
-      "int time_to_seconds(Time t);",
-      "Time time_from_seconds(int seconds);",
-      "int time_diff(Time a, Time b);",
-      "Time time_add_seconds(Time t, int delta);",
-      "Time time_next_second(Time t);",
-      "Time time_next_minute(Time t);",
-      "void time_print(Time t, const char *format, const char *end);"
-    ],
     "example": "Time t = time_new(23, 59, 59);\nt = time_next_second(t);\ntime_print(t, \"%H:%M:%S\", \"\\n\");",
     "test": "Time t=time_next_second(time_new(23,59,59)); assert(time_to_seconds(t)==0 && time_diff(t,time_new(0,1,0))==60); time_print(t,\"%H:%M:%S\",\"\\n\");",
-    "output": "00:00:00\n"
+    "output": "00:00:00\n",
+    "symbols": [
+      "time_valid",
+      "time_new",
+      "time_read",
+      "time_to_seconds",
+      "time_from_seconds",
+      "time_diff",
+      "time_add_seconds",
+      "time_next_second",
+      "time_next_minute",
+      "time_print"
+    ],
+    "entries": [
+      {
+        "id": "time_basic",
+        "title": "时刻构造与转换",
+        "symbols": [
+          "time_valid",
+          "time_new",
+          "time_read",
+          "time_to_seconds",
+          "time_from_seconds"
+        ],
+        "summary": "构造、读取时刻或与当日秒数转换。",
+        "example": "Time t = time_new(12, 30, 0);\nint s = time_to_seconds(t);",
+        "requirements": "24 小时制，秒数 0..86399。"
+      },
+      {
+        "id": "time_calc",
+        "title": "时刻加减",
+        "symbols": [
+          "time_diff",
+          "time_add_seconds",
+          "time_next_second",
+          "time_next_minute"
+        ],
+        "summary": "时刻偏移或求差。",
+        "example": "Time t = time_new(23, 59, 59);\nt = time_next_second(t);",
+        "returns": "加秒按日循环；diff 为 b-a，不自动跨日。"
+      },
+      {
+        "id": "time_format",
+        "title": "时刻格式化输出",
+        "symbols": [
+          "time_print"
+        ],
+        "summary": "按照指定格式输出时刻。",
+        "example": "Time t = time_new(12, 30, 0);\ntime_print(t, \"%H:%M:%S\", \"\\n\");",
+        "description": "支持 %H %M %S、%-H %-M %-S 和 %%；带减号不补零。"
+      }
+    ]
+  },
+  {
+    "id": "enumeration",
+    "title": "排列与组合迭代",
+    "desc": "0 <= r <= n <= EXAM_ENUM_CAP；indices 为下标序列，next 返回是否存在下一项，首次调用获得第一项。",
+    "example": "Combination it = combination_new(5, 2);\nwhile (combination_next(&it)) {\n    for (int i = 0; i < it.r; ++i)\n        printf(\"%s%d\", i ? \" \" : \"\", it.indices[i]);\n    putchar('\\n');\n}",
+    "test": "Combination c=combination_new(4,2); int k=0; while(combination_next(&c))++k; assert(k==6); Permutation p=permutation_new(4,2); k=0; while(permutation_next(&p))++k; assert(k==12);",
+    "symbols": [
+      "combination_new",
+      "combination_next",
+      "permutation_new",
+      "permutation_next"
+    ]
   },
   {
     "id": "records",
     "title": "结构体排序与查找框架",
     "desc": "结构体框架：根据题目替换 Student、字段与比较规则；排序直接 qsort，不再需要 Record 或通用包装。查找返回首个匹配下标，二分要求按 id 升序。",
-    "sigs": [
-      "int cmp(const void *pa, const void *pb);",
-      "int find_records_by(const Student *a, int n, int id);",
-      "int binary_search_records_by(const Student *a, int n, int id);"
-    ],
     "example": "Student a[] = {{3, 90}, {1, 95}, {2, 80}};\nqsort(a, 3, sizeof a[0], cmp);\nint p = binary_search_records_by(a, 3, 2);",
-    "test": "Student a[]={{3,90},{1,95},{2,80}}; assert(find_records_by(a,3,1)==1); qsort(a,3,sizeof a[0],cmp); assert(binary_search_records_by(a,3,2)==1);"
+    "test": "Student a[]={{3,90},{1,95},{2,80}}; assert(find_records_by(a,3,1)==1); qsort(a,3,sizeof a[0],cmp); assert(binary_search_records_by(a,3,2)==1);",
+    "symbols": [
+      "cmp",
+      "find_records_by",
+      "binary_search_records_by"
+    ],
+    "description": "修改位置：Student 定义、cmp 比较字段以及查找键；多关键字排序在主关键字相等时继续比较次关键字。"
   },
   {
     "id": "dfs",
     "title": "算法框架：全排列",
     "desc": "典型实现：枚举 0 至 n-1 的全排列。修改候选、终止条件、剪枝与结果处理。n 不超过 100，实际规模应远小于容量。多组数据须重置 used。",
-    "sigs": [
-      "void dfs(int depth);"
-    ],
     "example": "n = 3;\nmemset(used, 0, sizeof used);\ndfs(0);",
     "test": "n=3; dfs(0);",
-    "output": "0 1 2\n0 2 1\n1 0 2\n1 2 0\n2 0 1\n2 1 0\n"
+    "output": "0 1 2\n0 2 1\n1 0 2\n1 2 0\n2 0 1\n2 1 0\n",
+    "symbols": [
+      "dfs"
+    ],
+    "description": "修改位置：n 与 path/used 为状态；depth==n 为终止条件；循环与 used 判断为候选及剪枝；输出处替换为计数或更新最优值；递归后恢复状态。"
   },
   {
     "id": "bfs",
     "title": "算法框架：地图最短路",
     "desc": "典型实现：0 可通行，非零为障碍；起点终点必须位于地图内。修改状态、相邻点与通行条件。不可达返回 -1。",
-    "sigs": [
-      "int bfs(int a[100][100], int n, int m, Point start, Point goal);"
-    ],
     "example": "int a[100][100] = {{0}};\nint d = bfs(a, 3, 3, (Point){0,0}, (Point){2,2});",
-    "test": "int a[100][100]={{0}}; assert(bfs(a,3,3,(Point){0,0},(Point){2,2})==4); a[0][1]=a[1][0]=1; assert(bfs(a,3,3,(Point){0,0},(Point){2,2})==-1);"
+    "test": "int a[100][100]={{0}}; assert(bfs(a,3,3,(Point){0,0},(Point){2,2})==4); a[0][1]=a[1][0]=1; assert(bfs(a,3,3,(Point){0,0},(Point){2,2})==-1);",
+    "symbols": [
+      "bfs"
+    ],
+    "description": "修改位置：Point 为状态；dx/dy 定义邻接关系；边界、障碍和 dist 判断为通行条件；入队时标记，避免重复入队。"
   }
 ]
