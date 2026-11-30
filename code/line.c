@@ -9,18 +9,18 @@ void skip_line(void) {
 }
 
 bool try_read_rest(char *s, size_t capacity) {
-    assert(s && capacity);
+    if (!capacity) io_fail("invalid capacity");
     int c = getchar();
     if (c == EOF) return false;
     size_t n = 0;
     while (c != EOF && c != '\n' && c != '\r') {
-        if (n == capacity - 1 || c == 0) io_fail("invalid or oversized line");
+        if (n == capacity - 1) io_fail("line exceeds capacity");
         s[n++] = (char)c;
         c = getchar();
     }
     if (c == '\r') {
         int next = getchar();
-        if (next != '\n') if (next != EOF) ungetc(next, stdin);
+        if (next != '\n' && next != EOF) ungetc(next, stdin);
     }
     s[n] = '\0';
     partial_line = 0;

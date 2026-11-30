@@ -24,8 +24,8 @@ void read_word(char *s, size_t capacity) {
     if (c == EOF) io_fail("unexpected EOF");
     size_t n = 0;
     while (c != EOF && !isspace(c)) {
-        if (n + 1 >= capacity || c == 0)
-            io_fail("invalid or oversized word");
+        if (n + 1 >= capacity)
+            io_fail("word exceeds capacity");
         s[n++] = (char)c;
         c = getchar();
     }
@@ -34,28 +34,24 @@ void read_word(char *s, size_t capacity) {
     partial_line = true;
 }
 
-long long read_ll(void) {
-    char s[128], *end;
-    read_word(s, sizeof s);
-    errno = 0;
-    long long x = strtoll(s, &end, 10);
-    if (*end || errno == ERANGE) io_fail("invalid long long");
+int read_int(void) {
+    int x;
+    if (scanf("%d", &x) != 1) io_fail("expected int");
+    partial_line = true;
     return x;
 }
 
-int read_int(void) {
-    long long x = read_ll();
-    if (x < INT_MIN || x > INT_MAX) io_fail("int out of range");
-    return (int)x;
+long long read_ll(void) {
+    long long x;
+    if (scanf("%lld", &x) != 1) io_fail("expected long long");
+    partial_line = true;
+    return x;
 }
 
 double read_double(void) {
-    char s[128], *end;
-    read_word(s, sizeof s);
-    errno = 0;
-    double x = strtod(s, &end);
-    if (*end || errno == ERANGE || !isfinite(x))
-        io_fail("invalid double");
+    double x;
+    if (scanf("%lf", &x) != 1) io_fail("expected double");
+    partial_line = true;
     return x;
 }
 
@@ -99,7 +95,7 @@ void print_lls(const long long *a, int n,
 
 void print_doubles(const double *a, int n, int digits,
                  const char *separator, const char *end) {
-    assert(n >= 0 && digits >= 0 && digits <= 100);
+    assert(n >= 0 && digits >= 0);
     for (int i = 0; i < n; ++i)
         printf("%s%.*f", i ? separator : "", digits, a[i]);
     fputs(end, stdout);

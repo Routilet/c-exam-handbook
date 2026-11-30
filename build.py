@@ -28,7 +28,7 @@ INTRO = "仅供样板审查。复制初始模板，再将需要的板子放到 m
 CONVENTIONS = [
     "C99；下标从 0 开始，n 为有效元素数量，capacity 为元素容量（字符串含 NUL）。",
     "常用标准库已包含在模板中。断言不得包含必须执行的操作；NDEBUG 会禁用断言。",
-    "输入函数统一使用，不与 scanf、getchar、fgets 混用。输出可使用 printf。",
+    "输入函数统一使用；混用 scanf、getchar、fgets 时，整行读取状态需要自行处理。输出可使用 printf。",
     "数组、指针均显式传入容量。调用者负责保证有效内存、数值范围与使用条件。",
     "源码按功能组组织，可自由选择复制范围；同组辅助函数先于调用者。",
     "改编自 Annouimo《C语言考试工具包》v0.7.0；已修改。正文 CC BY 4.0，代码 MIT-0。"
@@ -132,7 +132,7 @@ def build():
         top(TEMPLATE_TITLE+" · 参考","ref_template","src_template")
         y=para("常用标准库与高频 IO；其他 IO 功能从后续源码页按需复制。",H-90)-12
         y=code_ref(TEMPLATE_SIGS,y)-14
-        y=para("read_* 提前 EOF 或无效输入时终止。数组容量显式传入；print_doubles 的 digits 为小数位数。",y)-10
+        y=para("数值读取直接使用 scanf，须保证数值可表示且格式符合题意；读取失败时终止。容量显式传入；digits 为非负小数位数。",y)-10
         y=code_ref(["int n = read_int();","int a[1000];","read_ints(a, n, 1000);",'print_ints(a, n, " ", "\\n");'],y)
         finish()
         y=0

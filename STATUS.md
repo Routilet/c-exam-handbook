@@ -10,4 +10,4 @@
 开发构建：安装 requirements.txt 中依赖和 Noto Sans CJK、DejaVu Sans Mono；运行
 `python build.py`、`python test.py`。预览输出 dist/handbook-preview.pdf，不发布正式版。
 
-初始模板第二轮：删除 scan_*、get_char、put_back、read_token 等包装；read_word 直接读取单词，数值解析保留范围检查；EOF 检查放在可选板子中。输出不再逐次检查标准输出流错误。仍保留 partial_line 以兼容整行读取。
+初始模板第三轮：数值输入直接使用 scanf，检查返回值；不再严格验证完整数值 token 或溢出。调用者须保证格式和类型范围。单词与行读取保留容量保护；输出使用普通 printf/fputs。保留一个行状态变量，仅为兼容 read_line。
