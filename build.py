@@ -54,6 +54,7 @@ def build():
     DIST.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         chars = TITLE+SUBTITLE+INTRO+"".join(CONVENTIONS)+str(QUICK)+str(GROUPS)+"目录初始模板语言速查函数参考源码返回模板用法开发预览第一阶段仅示意尚未覆盖全部条目常用标准库高频输入输出完整签名示例数组容量精度分隔符结束符阅读源文件源码页仅代码图标左返回参考右返回目录页版"
+        chars += Path(__file__).read_text(encoding="utf-8")
         fontpath=Path(tmp)/"cjk.ttf"
         embed_cjk("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",fontpath,chars)
         pdfmetrics.registerFont(TTFont("CJK",str(fontpath)))
@@ -134,14 +135,29 @@ def build():
         y=para("read_* 提前 EOF 或无效输入时终止。数组容量显式传入；print_doubles 的 digits 为小数位数。",y)-10
         y=code_ref(["int n = read_int();","int a[1000];","read_ints(a, n, 1000);",'print_ints(a, n, " ", "\\n");'],y)
         finish()
+        y=0
         for g in GROUPS:
-            top(g["title"]+" · 参考","ref_"+g["id"],"src_"+g["id"])
-            y=para(g["desc"],H-90)-14
-            y=code_ref(g["sigs"],y)-16
-            text(M,y,"示例",12,BLUE);y-=23
-            y=code_ref(g["example"].splitlines(),y)
-            if y<45:raise ValueError("Reference overflow")
-            finish()
+            # Keep each reference group together, with precise section destinations.
+            needed=74+sum(1 for _ in wrap(g["desc"],W-2*M,10.5))*17.4
+            needed+=sum(sum(1 for _ in wrap(ln,W-2*M,8.7,"Mono"))*13 for ln in g["sigs"]+g["example"].splitlines())
+            if y-needed<44:
+                if y:finish()
+                text(M,H-48,"函数参考",19)
+                link(W-96,H-44,"目录","toc")
+                c.setStrokeColor(HexColor("#d3dce2"));c.line(M,H-62,W-M,H-62)
+                y=H-88
+            key="ref_"+g["id"]
+            c.bookmarkHorizontalAbsolute(key,y+20);c.addOutlineEntry(g["title"]+" · 参考",key,0,False)
+            text(M,y,g["title"],14,BLUE)
+            link(W-96,y,"源码","src_"+g["id"],BROWN)
+            y-=24
+            y=para(g["desc"],y)-8
+            y=code_ref(g["sigs"],y)-8
+            text(M,y,"示例",10,BLUE);y-=17
+            y=code_ref(g["example"].splitlines(),y)-12
+            c.setStrokeColor(HexColor("#e0e6ea"));c.line(M,y,W-M,y)
+            y-=24
+        finish()
         # Source pages: vector-only navigation icons and source text, no text headers/footers.
         # Left book icon returns to the matching reference; right list icon to TOC.
         for g in [{"id":"template","title":TEMPLATE_TITLE}]+GROUPS:

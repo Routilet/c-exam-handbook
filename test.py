@@ -19,6 +19,7 @@ def extract(ident):
     return out
 template=extract("template")
 base=template[:template.index("int main(void)")]
+assert all("\ufffd" not in p.get_text() and "\x00" not in p.get_text() for p in doc), "Missing glyph"
 assert len(doc[0].get_links())==2*(len(groups)+1)+1
 assert len(doc.get_toc())==2*(len(groups)+1)+2
 def run(code,body="",input="",expected=None,fail=False):
