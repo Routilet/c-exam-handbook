@@ -1,0 +1,35 @@
+name: Publish handbook
+on:
+  push:
+    branches: [main]
+    paths: [RELEASE_NOTES.md]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: handbook-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk fonts-dejavu-core gcc
+      - run: pip install -r requirements.txt
+      - run: python build.py
+      - run: python test.py
+      - name: Publish validated PDF
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(head -n1 RELEASE_NOTES.md | sed 's/^# //')
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "Release already exists; not overwriting."
+            exit 0
+          fi
+          cp dist/handbook-preview.pdf "dist/c-exam-handbook-$version.pdf"
+          gh release create "$version" "dist/c-exam-handbook-$version.pdf" --target "$GITHUB_SHA" --title "C 语言考试手册 $version" --notes-file RELEASE_NOTES.md
