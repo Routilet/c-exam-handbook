@@ -1,25 +1,40 @@
+bool has_token(void) {
+    int c;
+    do c = getchar(); while (isspace(c));
+    if (c == EOF) {
+        if (ferror(stdin)) io_fail("input error");
+        return false;
+    }
+    ungetc(c, stdin);
+    return true;
+}
+
 bool try_read_int(int *out) {
-    return scan_int(out);
+    if (!has_token()) return false;
+    *out = read_int();
+    return true;
 }
 
 bool try_read_ll(long long *out) {
-    return scan_ll(out);
+    if (!has_token()) return false;
+    *out = read_ll();
+    return true;
 }
 
 bool try_read_double(double *out) {
-    return scan_double(out);
+    if (!has_token()) return false;
+    *out = read_double();
+    return true;
 }
 
 bool try_read_char(char *out) {
-    if (!out) io_fail("null destination");
-    int c;
-    do { c = get_char(); } while (c != EOF && isspace((unsigned char)c));
-    if (c == EOF) return false;
-    *out = (char)c;
-    partial_line = 1;
+    if (!has_token()) return false;
+    *out = read_char();
     return true;
 }
 
 bool try_read_word(char *s, size_t capacity) {
-    return read_token(s, capacity);
+    if (!has_token()) return false;
+    read_word(s, capacity);
+    return true;
 }

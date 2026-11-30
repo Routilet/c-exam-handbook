@@ -2,7 +2,7 @@
   {
     "id": "eof",
     "title": "EOF 循环",
-    "desc": "正常 EOF 返回 false；无效格式或越界仍终止程序。与初始模板共用输入状态。",
+    "desc": "正常 EOF 返回 false；无效格式或越界仍终止程序。先检查是否还有非空白字符，再调用初始模板中的普通读取函数。",
     "sigs": [
       "bool try_read_int(int *out);",
       "bool try_read_ll(long long *out);",

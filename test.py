@@ -36,6 +36,10 @@ run(base,'long long a=read_ll(); double b=read_double(); char s[20]; read_word(s
 run(base,"read_int();","999999999999999999999999",fail=True)
 run(base,"read_int();","12x",fail=True)
 run(base,"int a[2]; read_ints(a,3,2);","1 2 3",fail=True)
+run(base,"read_int();","2147483648",fail=True)
+run(base,"read_double();","nan",fail=True)
+run(base,"char s[2]; read_word(s,2);","abc",fail=True)
+run(base+extract("eof")+extract("line"),'int x; assert(try_read_int(&x) && x==3); char s[20]; read_line(s,20); assert(!strcmp(s,"hello")); assert(!try_read_int(&x));',"3 rest\r\nhello\n  ")
 for g in groups:
     run(base+extract(g["id"]),g["test"],g.get("input",""),g.get("output"))
 run(base+"".join(extract(g["id"]) for g in groups if g["id"] not in ("dfs","bfs")))

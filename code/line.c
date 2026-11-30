@@ -1,26 +1,26 @@
 void skip_line(void) {
     int c;
-    do { c = get_char(); } while (c != EOF && c != '\n' && c != '\r');
+    do { c = getchar(); } while (c != EOF && c != '\n' && c != '\r');
     if (c == '\r') {
-        int next = get_char();
-        if (next != '\n') put_back(next);
+        int next = getchar();
+        if (next != '\n' && next != EOF) ungetc(next, stdin);
     }
     partial_line = 0;
 }
 
 bool try_read_rest(char *s, size_t capacity) {
-    if (!s || !capacity) io_fail("invalid buffer");
-    int c = get_char();
+    assert(s && capacity);
+    int c = getchar();
     if (c == EOF) return false;
     size_t n = 0;
     while (c != EOF && c != '\n' && c != '\r') {
         if (n == capacity - 1 || c == 0) io_fail("invalid or oversized line");
         s[n++] = (char)c;
-        c = get_char();
+        c = getchar();
     }
     if (c == '\r') {
-        int next = get_char();
-        if (next != '\n') put_back(next);
+        int next = getchar();
+        if (next != '\n') if (next != EOF) ungetc(next, stdin);
     }
     s[n] = '\0';
     partial_line = 0;
@@ -41,8 +41,8 @@ void read_line(char *s, size_t capacity) {
 }
 
 bool try_read_char_raw(char *out) {
-    if (!out) io_fail("null destination");
-    int c = get_char();
+    assert(out);
+    int c = getchar();
     if (c == EOF) return false;
     *out = (char)c;
     partial_line = (c != '\n' && c != '\r');
