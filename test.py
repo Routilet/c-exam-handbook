@@ -25,6 +25,7 @@ def extract(ident):
     return out
 template=extract("template")
 assert len(layout["template"])==1, "Template must fit one source page"
+assert len(norm(template).splitlines()) == 17
 # All source-page text must be accounted for by extracted code regions.
 for page in {v[0] for regions in layout.values() for v in regions}:
     p=doc[page]
@@ -58,27 +59,30 @@ def run(code,body="",input="",expected=None,fail=False):
         assert (r.returncode!=0 if fail else r.returncode==0),r
         if expected is not None:assert r.stdout==expected,r
 run(base)
+run(base,'int x=read_int(); print_int(x," "); print_text("ok","\\n");',"8","8 ok\n")
 run(base+extract("read_arrays")+extract("print_arrays"),'int a[3]; read_ints(a,3,3); print_ints(a,3," ","\\n");',"1 2 3\n","1 2 3\n")
-run(base,'long long a=read_ll(); double b=read_double(); char s[20]; read_word(s,20); char c=read_char(); assert(a==9223372036854775807LL && b==1.5 && !strcmp(s,"abc") && c==\'Z\');',"9223372036854775807 1.5 abc Z")
+run(base+extract("ll_io")+extract("double_io")+extract("string_io")+extract("char_io"),'long long a=read_ll(); double b=read_double(); char s[20]; read_word(s,20); char c=read_char(); assert(a==9223372036854775807LL && b==1.5 && !strcmp(s,"abc") && c==\'Z\');',"9223372036854775807 1.5 abc Z")
 run(base+extract("read_arrays"),"int a[2]; read_ints(a,3,2);","1 2 3",fail=True)
 run(base,"read_int();","abc",fail=True)
 run(base,"read_int();","",fail=True)
-run(base,"read_double();","x",fail=True)
-run(base,'int x=read_int(); char c=read_char(); assert(x==12 && c==\'x\');',"12x")
+run(base+extract("double_io"),"read_double();","x",fail=True)
+run(base+extract("char_io"),'int x=read_int(); char c=read_char(); assert(x==12 && c==\'x\');',"12x")
 run(base+extract("read_arrays")+'\n#include <limits.h>\n','int a[2]; read_ints(a,2,2); assert(a[0]==INT_MIN && a[1]==INT_MAX);',"-2147483648 2147483647")
 run(base+extract("read_arrays")+'\n#include <limits.h>\n','long long a[2]; double b[2]; read_lls(a,2,2); read_doubles(b,2,2); assert(a[0]==LLONG_MIN && a[1]==LLONG_MAX && b[0]==1.5 && b[1]==-2.25);',"-9223372036854775808 9223372036854775807 1.5 -2.25")
-run(base,"char s[2]; read_word(s,2);","abc",fail=True)
-run(base+extract("eof")+extract("line"),'int x; assert(try_read_int(&x) && x==3); char s[20]; read_line(s,20); assert(!strcmp(s,"rest")); read_line(s,20); assert(!strcmp(s,"hello")); assert(!try_read_int(&x));',"3 rest\r\nhello\n  ")
-run(base,'char s[20]; int n=read_int(); assert(n==3); read_line(s,20); assert(!strcmp(s,"hello world")); read_line(s,20); assert(!strcmp(s,"next"));',"3 \r\n \n  hello world\r\n next")
-run(base,"char s[2]; read_line(s,2);","abc",fail=True)
+run(base+extract("string_io"),"char s[2]; read_word(s,2);","abc",fail=True)
+run(base+extract("eof")+extract("line")+extract("string_io"),'int x; assert(try_read_int(&x) && x==3); char s[20]; read_line(s,20); assert(!strcmp(s,"rest")); read_line(s,20); assert(!strcmp(s,"hello")); assert(!try_read_int(&x));',"3 rest\r\nhello\n  ")
+run(base+extract("string_io"),'char s[20]; int n=read_int(); assert(n==3); read_line(s,20); assert(!strcmp(s,"hello world")); read_line(s,20); assert(!strcmp(s,"next"));',"3 \r\n \n  hello world\r\n next")
+run(base+extract("string_io"),"char s[2]; read_line(s,2);","abc",fail=True)
+def board(g):
+    return "".join(extract(i) for i in g.get("requires",[]))+extract(g["id"])
 for g in groups:
-    run(base+extract(g["id"])+g.get("prelude",""),g["test"],g.get("input",""),g.get("output"))
+    run(base+board(g)+g.get("prelude",""),g["test"],g.get("input",""),g.get("output"))
 run(base+"".join(extract(g["id"]) for g in groups if g["id"] not in ("dfs","bfs","records")))
 run(base+extract("records"))
 # The displayed examples are complete snippets, compiled with the exact extracted board.
 def compile_example(g,e):
-    board="" if g["id"]=="template" else extract(g["id"])
-    src=base+board+"\n"+e.get("prelude","")+"\nint main(void) {\n"+e["example"]+"\nreturn 0;\n}\n"
+    source="" if g["id"]=="template" else board(g)
+    src=base+source+"\n"+e.get("prelude","")+"\nint main(void) {\n"+e["example"]+"\nreturn 0;\n}\n"
     with tempfile.TemporaryDirectory() as td:
         path=Path(td)/"example.c";path.write_text(src)
         r=subprocess.run(["gcc","-std=c99","-pedantic-errors","-fsyntax-only",str(path)],capture_output=True,text=True)

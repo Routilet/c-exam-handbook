@@ -28,11 +28,11 @@ BROWN="#9a6138"
 MUTED="#596b7b"
 TEMPLATE_TITLE=TEMPLATE["title"]
 TITLE="C 语言考试手册"
-SUBTITLE="开发预览 · 手动板子"
+SUBTITLE="v1.0.0 · 手动板子"
 INTRO="面向熟悉 C 语言的使用者。以初始模板开始答题，按需复制板子；所有程序设计、测试和提交由使用者完成。"
 CONVENTIONS=[
     "C99；下标从 0 开始，n 为有效元素数量，capacity 为元素容量（字符串含 NUL）。",
-    "初始模板仅包含常用头文件与基础输入；额外头文件随板子提供。重复引入标准库头文件通常无碍。",
+    "初始模板仅包含常用头文件、整数输入及整数和文本输出；其他 IO 按需复制。额外头文件随板子提供。重复引入标准库头文件通常无碍。",
     "数值读取遵循 scanf 规则，调用者保证输入可表示且符合题意。read_line 跳过前导空白；精确保留当前行内容请用 read_rest。",
     "断言检查调用条件，NDEBUG 会禁用断言。不得在断言中执行必须完成的操作；输入失败、内存分配失败与必要容量保护使用显式判断。",
     "板子放在 main 之前，先定义后调用。可自由选择复制范围，辅助函数需一起复制；若复制多个板子出现重复定义，自行保留一份。",
@@ -168,24 +168,24 @@ def build():
             y-=15
         y-=9
         text(M,y,"函数参考与板子源码",12,CHAPTER,"CJKBold")
-        y-=20
+        y-=15
         col=(WIDTH-18)/2
         # Preserve whole categories when balancing two columns.
-        split=min(range(1,len(CATEGORIES)),key=lambda k:abs(sum(len(v["groups"])+1 for v in CATEGORIES[:k])-sum(len(v["groups"])+1 for v in CATEGORIES[k:])))
+        split=min(range(1,len(CATEGORIES)),key=lambda k:abs(sum(len(v["groups"])+1.5 for v in CATEGORIES[:k])-sum(len(v["groups"])+1.5 for v in CATEGORIES[k:])))
         bottoms=[]
         for colindex,cats in enumerate([CATEGORIES[:split],CATEGORIES[split:]]):
             xx=M+colindex*(col+18);yy=y
             for cat in cats:
                 link(xx,yy,cat["title"],"ref_cat_"+cat["id"],CATEGORY,10,"CJKBold")
-                yy-=17
+                yy-=14
                 for ident in cat["groups"]:
                     label=GROUP_BY_ID[ident]["title"].replace("算法框架：","")
                     size=9
                     while pdfmetrics.stringWidth(label,"CJK",size)>col-57 and size>7:size-=.25
                     link(xx+5,yy,label,"ref_"+ident,BLUE,size)
                     link(xx+col-37,yy,"源码","src_"+ident,BROWN,8.5)
-                    yy-=16
-                yy-=7
+                    yy-=13
+                yy-=4
             bottoms.append(yy)
         y=min(bottoms)
         if y<40:raise ValueError("TOC overflow")

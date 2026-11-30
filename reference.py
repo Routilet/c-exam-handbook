@@ -7,10 +7,10 @@ ROOT=Path(__file__).resolve().parent
 CATEGORIES=json.loads((ROOT/"categories.json").read_text(encoding="utf-8"))
 GROUPS=json.loads((ROOT/"groups.json").read_text(encoding="utf-8"))
 TEMPLATE=dict(id="template",title="初始模板",
-              symbols=["read_int","read_ll","read_double","read_char","read_word","read_line"],
-              summary="常用头文件、基础输入函数和 main。数组输入输出按需复制。",
-              requirements="数值按 scanf 规则读取，调用者保证格式与类型范围；字符串容量含 NUL，read_line 跳过所有前导空白（含空行及行首缩进），保留非空白内容之后的同行字符。",
-              example='int n = read_int();\nchar s[100];\nread_line(s, 100);')
+              symbols=["read_int","print_int","print_text"],
+              summary="七个常用头文件、整数读取、整数和文本输出及 main。其余 IO 按题目需要复制。",
+              requirements="数值遵循 scanf 规则，输入须符合格式和 int 范围。end 为输出后缀，可为空字符串。",
+              example='int n = read_int();\nprint_int(n, "\\n");')
 def signature(source, name):
     pattern=r"(?m)^([A-Za-z_][^\n;{}]*?\b"+re.escape(name)+r"\s*\([^{};]*?\))\s*\{"
     m=re.search(pattern,source)

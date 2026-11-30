@@ -1,40 +1,68 @@
 [
   {
-    "id": "io",
-    "title": "输入与输出",
+    "id": "scalar_io",
+    "title": "标量与字符串 IO",
     "groups": [
-      "read_arrays",
-      "print_arrays",
-      "eof",
-      "line",
-      "scalar"
+      "ll_io",
+      "double_io",
+      "char_io",
+      "string_io"
     ]
   },
   {
-    "id": "array",
-    "title": "数组操作",
+    "id": "batch_io",
+    "title": "批量与流式 IO",
+    "groups": [
+      "read_arrays",
+      "print_arrays",
+      "has_token",
+      "eof",
+      "line"
+    ]
+  },
+  {
+    "id": "array_basic",
+    "title": "数组构造与修改",
     "groups": [
       "construct",
       "fill",
-      "reverse",
+      "reverse"
+    ]
+  },
+  {
+    "id": "array_stats",
+    "title": "数组统计",
+    "groups": [
       "sum",
       "extreme",
       "statistics",
       "median",
-      "sort",
-      "unique",
-      "argsort",
-      "linear",
-      "search",
-      "sequence",
-      "prefix",
-      "difference",
       "frequency"
     ]
   },
   {
+    "id": "array_order",
+    "title": "数组排序与查找",
+    "groups": [
+      "sort",
+      "unique",
+      "argsort",
+      "linear",
+      "search"
+    ]
+  },
+  {
+    "id": "array_range",
+    "title": "数组区间与序列",
+    "groups": [
+      "sequence",
+      "prefix",
+      "difference"
+    ]
+  },
+  {
     "id": "string",
-    "title": "字符串",
+    "title": "字符串操作",
     "groups": [
       "strings",
       "stringedit",
@@ -42,13 +70,19 @@
     ]
   },
   {
-    "id": "math",
-    "title": "数学运算",
+    "id": "integer_math",
+    "title": "整数与数位",
     "groups": [
       "integer",
       "sieve",
       "bits",
-      "base",
+      "base"
+    ]
+  },
+  {
+    "id": "numeric_math",
+    "title": "数值与高精度",
+    "groups": [
       "numeric",
       "complex",
       "bigint"

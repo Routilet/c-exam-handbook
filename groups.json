@@ -1,8 +1,59 @@
 [
   {
+    "id": "ll_io",
+    "title": "长整数 IO",
+    "symbols": [
+      "read_ll",
+      "print_ll"
+    ],
+    "desc": "读取 long long，输出后缀由 end 指定。输入须在类型范围内。",
+    "example": "long long x = read_ll();\nprint_ll(x, \"\\n\");",
+    "test": "long long x=read_ll(); assert(x==1234567890123LL); print_ll(x,\"\\n\");",
+    "input": "1234567890123",
+    "output": "1234567890123\n"
+  },
+  {
+    "id": "double_io",
+    "title": "浮点数 IO",
+    "symbols": [
+      "read_double",
+      "print_double"
+    ],
+    "desc": "读取 double；digits 为非负小数位数，end 为输出后缀。",
+    "example": "double x = read_double();\nprint_double(x, 2, \"\\n\");",
+    "test": "double x=read_double(); assert(x==1.25); print_double(x,2,\"\\n\");",
+    "input": "1.25",
+    "output": "1.25\n"
+  },
+  {
+    "id": "char_io",
+    "title": "字符 IO",
+    "symbols": [
+      "read_char",
+      "print_char"
+    ],
+    "desc": "读取下一个非空白字符；输出字符及 end 后缀。",
+    "example": "char c = read_char();\nprint_char(c, \"\\n\");",
+    "test": "char c=read_char(); assert(c=='A'); print_char(c,\"\\n\");",
+    "input": " \n A",
+    "output": "A\n"
+  },
+  {
+    "id": "string_io",
+    "title": "字符串输入",
+    "symbols": [
+      "read_word",
+      "read_line"
+    ],
+    "desc": "read_word 读取一个非空白单词；read_line 跳过前导空白（包括空行、行首缩进），读取同行剩余内容。容量含 NUL；读取失败或容量不足时终止。",
+    "example": "char s[100];\nread_word(s, 100);\nprint_text(s, \"\\n\");\nread_line(s, 100);\nprint_text(s, \"\\n\");",
+    "test": "char s[20]; read_word(s,20); assert(!strcmp(s,\"abc\")); read_line(s,20); assert(!strcmp(s,\"hello world\"));",
+    "input": "abc \n  hello world"
+  },
+  {
     "id": "read_arrays",
     "title": "数组输入",
-    "desc": "按元素读取 n 项，目标数组容量至少为 n；依赖初始模板的数值读取。",
+    "desc": "按元素读取 n 项；目标数组容量至少为 n，输入须符合类型范围。三个类型可分别复制，无需其他可选 IO 板子。",
     "example": "int a[100];\nread_ints(a, 3, 100);",
     "test": "int a[3]; long long b[2]; double c[2]; read_ints(a,3,3); read_lls(b,2,2); read_doubles(c,2,2); assert(a[2]==3 && b[1]==5 && c[1]==7.5);",
     "input": "1 2 3 4 5 6.5 7.5",
@@ -28,10 +79,21 @@
     "description": "整数的 int 和 long long 用法相同；double 需要额外指定小数位数 digits。"
   },
   {
+    "id": "has_token",
+    "title": "EOF 判断",
+    "symbols": [
+      "has_token"
+    ],
+    "desc": "跳过前导空白，检查是否仍有非空白输入；保留下一个非空白字符。正常 EOF 返回 false，读取错误时终止。适用于按字段读取。",
+    "example": "while (has_token()) {\n    int n = read_int();\n    print_int(n, \"\\n\");\n}",
+    "test": "assert(has_token()); assert(read_int()==7); assert(!has_token());",
+    "input": " \n7 \n"
+  },
+  {
     "id": "eof",
-    "title": "EOF 循环",
-    "desc": "正常 EOF 返回 false；读取失败时终止程序。数值读取遵循 scanf 规则，须由使用者保证输入格式正确、数值可表示。",
-    "example": "int x;\nwhile (try_read_int(&x))\n    printf(\"%d\\n\", x);",
+    "title": "尝试读取",
+    "desc": "正常 EOF 返回 false；读取失败时终止程序。数值读取遵循 scanf 规则，须由使用者保证输入格式正确、数值可表示。 不依赖其他可选 IO 板子。",
+    "example": "int x;\nwhile (try_read_int(&x))\n    print_int(x, \"\\n\");",
     "test": "int x; assert(try_read_int(&x) && x == 7); assert(!try_read_int(&x));",
     "input": "7",
     "symbols": [
@@ -45,7 +107,7 @@
   {
     "id": "line",
     "title": "整行与原始字符",
-    "desc": "skip_line 丢弃当前行剩余内容；read_rest 保留行首空格和真实空行，消费行末；try_read_line 跳过前导空白，与默认 read_line 同义，正常 EOF 返回 false。raw 保留原始字符。容量包含 NUL。",
+    "desc": "skip_line 丢弃当前行剩余内容；read_rest 保留行首空格和真实空行，消费行末；try_read_line 跳过前导空白，与字符串输入中的 read_line 同义，正常 EOF 返回 false。raw 保留原始字符。容量包含 NUL。",
     "example": "char s[100];\nint n = read_int();\nskip_line();\nread_rest(s, 100);",
     "test": "char s[20]; int n=read_int(); assert(n==3); skip_line(); read_rest(s,20); assert(!strcmp(s,\"\")); read_rest(s,20); assert(!strcmp(s,\"hello\")); assert(!try_read_line(s,20));",
     "input": "3 unused\r\n\r\nhello\n",
@@ -56,21 +118,6 @@
       "try_read_rest",
       "read_char_raw",
       "try_read_char_raw"
-    ]
-  },
-  {
-    "id": "scalar",
-    "title": "标量输出",
-    "desc": "end 为后缀，浮点 digits 为非负小数位数。",
-    "example": "print_double(3.14, 2, \"\\n\");",
-    "test": "print_int(3, \"\\n\");",
-    "output": "3\n",
-    "symbols": [
-      "print_int",
-      "print_ll",
-      "print_double",
-      "print_char",
-      "print_text"
     ]
   },
   {
@@ -283,6 +330,16 @@
     "variantNote": "示例采用 int 版本；long long 与 double 按完整签名使用同类接口。"
   },
   {
+    "id": "frequency",
+    "title": "频数统计",
+    "desc": "值域 0..max_value，频数数组容量至少 max_value+1；max_value 小于 INT_MAX。",
+    "example": "int a[] = {1, 2, 1}, f[101];\nfrequency_ints(a, 3, f, 100, 101);",
+    "test": "int a[]={1,2,1},f[3]; frequency_ints(a,3,f,2,3); assert(f[0]==0 && f[1]==2 && f[2]==1);",
+    "symbols": [
+      "frequency_ints"
+    ]
+  },
+  {
     "id": "sort",
     "title": "数组排序",
     "desc": "原地排序；默认升序，desc 降序。浮点输入必须有限。比较器与函数一起复制。",
@@ -429,16 +486,6 @@
       "build_diff_ints",
       "diff_range_add",
       "diff_to_lls"
-    ]
-  },
-  {
-    "id": "frequency",
-    "title": "频数统计",
-    "desc": "值域 0..max_value，频数数组容量至少 max_value+1；max_value 小于 INT_MAX。",
-    "example": "int a[] = {1, 2, 1}, f[101];\nfrequency_ints(a, 3, f, 100, 101);",
-    "test": "int a[]={1,2,1},f[3]; frequency_ints(a,3,f,2,3); assert(f[0]==0 && f[1]==2 && f[2]==1);",
-    "symbols": [
-      "frequency_ints"
     ]
   },
   {
@@ -674,7 +721,7 @@
   {
     "id": "bigint",
     "title": "高精度整数",
-    "desc": "带符号十进制，EXAM_BIGINT_CAP 为最大位数；运算容量不足终止。先初始化；支持输出与输入别名，divmod 的商与余数必须不同，除数非零；商向零截断。依赖初始模板 read_word。 零的 sign=0、len=1；d 从低位起存储，每位 0..9。",
+    "desc": "带符号十进制，EXAM_BIGINT_CAP 为最大位数；运算容量不足终止。先初始化；支持输出与输入别名，divmod 的商与余数必须不同，除数非零；商向零截断。读取功能依赖字符串输入板子的 read_word。 零的 sign=0、len=1；d 从低位起存储，每位 0..9。",
     "example": "BigInt a, b, c;\nbigint_from_str(&a, \"12345678901234567890\");\nbigint_from_ll(&b, 2);\nbigint_mul(&c, &a, &b);\nbigint_print(&c, \"\\n\");",
     "test": "BigInt a,b,c,q,r; char s[64]; bigint_from_ll(&a,-17); bigint_from_ll(&b,5); bigint_divmod(&q,&r,&a,&b); bigint_to_str(&q,s,64); assert(!strcmp(s,\"-3\")); bigint_to_str(&r,s,64); assert(!strcmp(s,\"-2\")); bigint_mul_small(&c,&a,-2); bigint_to_str(&c,s,64); assert(!strcmp(s,\"34\")); int rem; bigint_div_small(&q,&rem,&a,-5); bigint_to_str(&q,s,64); assert(!strcmp(s,\"3\") && rem==-2); bigint_factorial(&c,10); bigint_to_str(&c,s,64); assert(!strcmp(s,\"3628800\"));",
     "symbols": [
@@ -709,7 +756,7 @@
         "example": "BigInt a, b;\nbigint_from_str(&a, \"12345678901234567890\");\nbigint_from_ll(&b, -2);",
         "requirements": "EXAM_BIGINT_CAP 为最大位数；输入为十进制整数，可带正负号。",
         "returns": "try_read_bigint 在正常 EOF 时返回 false。",
-        "description": "BigInt 的 sign 为 -1/0/1，len 为有效位数，d 从低位起存储。零为 sign=0、len=1。读入依赖初始模板 read_word。"
+        "description": "BigInt 的 sign 为 -1/0/1，len 为有效位数，d 从低位起存储。零为 sign=0、len=1。若复制完整源码组，另复制字符串输入板子的 read_word（置于高精度源码前）。"
       },
       {
         "id": "bigint_format",
@@ -720,7 +767,8 @@
         ],
         "summary": "转换成字符串或直接输出。",
         "example": "BigInt a;\nbigint_from_ll(&a, -123);\nchar s[32];\nbigint_to_str(&a, s, 32);\nbigint_print(&a, \"\\n\");",
-        "requirements": "字符串容量包含负号与 NUL。"
+        "requirements": "字符串容量包含负号与 NUL。",
+        "description": "完整源码组包含输入函数，需先复制 read_word；若只复制运算所需函数，则无此依赖。"
       },
       {
         "id": "bigint_comparison",
@@ -730,7 +778,8 @@
         ],
         "summary": "比较两个带符号高精度整数。",
         "example": "BigInt a, b;\nbigint_from_ll(&a, -2);\nbigint_from_ll(&b, 3);\nint p = bigint_compare(&a, &b);",
-        "returns": "小于为负，相等为 0，大于为正。"
+        "returns": "小于为负，相等为 0，大于为正。",
+        "description": "完整源码组包含输入函数，需先复制 read_word；若只复制运算所需函数，则无此依赖。"
       },
       {
         "id": "bigint_addsub",
@@ -741,7 +790,8 @@
         ],
         "summary": "带符号加减，结果写入 out。",
         "example": "BigInt a, b, c;\nbigint_from_str(&a, \"12345678901234567890\");\nbigint_from_ll(&b, 2);\nbigint_add(&c, &a, &b);\nbigint_sub(&c, &c, &b);",
-        "requirements": "输入已初始化，容量足够；输出允许与输入同一对象。"
+        "requirements": "输入已初始化，容量足够；输出允许与输入同一对象。",
+        "description": "完整源码组包含输入函数，需先复制 read_word；若只复制运算所需函数，则无此依赖。"
       },
       {
         "id": "bigint_multiply",
@@ -753,7 +803,8 @@
         "summary": "高精度相乘或乘 int。",
         "example": "BigInt a, b, c;\nbigint_from_ll(&a, 123);\nbigint_from_ll(&b, -45);\nbigint_mul(&c, &a, &b);\nbigint_mul_small(&c, &c, 2);",
         "requirements": "结果位数不得超过 EXAM_BIGINT_CAP；允许输出别名。",
-        "complexity": "普通乘法 O(a.len × b.len)，乘小整数近似线性。"
+        "complexity": "普通乘法 O(a.len × b.len)，乘小整数近似线性。",
+        "description": "完整源码组包含输入函数，需先复制 read_word；若只复制运算所需函数，则无此依赖。"
       },
       {
         "id": "bigint_divide",
@@ -764,7 +815,8 @@
         ],
         "summary": "求商与余数；商向零截断，余数符号同被除数或为零。",
         "example": "BigInt a, b, q, r;\nbigint_from_ll(&a, -17);\nbigint_from_ll(&b, 5);\nbigint_divmod(&q, &r, &a, &b);",
-        "requirements": "除数非零；商与余数必须是不同对象。"
+        "requirements": "除数非零；商与余数必须是不同对象。",
+        "description": "完整源码组包含输入函数，需先复制 read_word；若只复制运算所需函数，则无此依赖。"
       },
       {
         "id": "bigint_fact",
@@ -774,8 +826,12 @@
         ],
         "summary": "计算非负整数的阶乘。",
         "example": "BigInt a;\nbigint_factorial(&a, 100);\nbigint_print(&a, \"\\n\");",
-        "requirements": "n >= 0，结果位数须在容量内。"
+        "requirements": "n >= 0，结果位数须在容量内。",
+        "description": "完整源码组包含输入函数，需先复制 read_word；若只复制运算所需函数，则无此依赖。"
       }
+    ],
+    "requires": [
+      "string_io"
     ]
   },
   {
@@ -904,7 +960,7 @@
     "id": "enumeration",
     "title": "排列与组合迭代",
     "desc": "0 <= r <= n <= EXAM_ENUM_CAP；indices 为下标序列，next 返回是否存在下一项，首次调用获得第一项。",
-    "example": "Combination it = combination_new(5, 2);\nwhile (combination_next(&it)) {\n    for (int i = 0; i < it.r; ++i)\n        printf(\"%s%d\", i ? \" \" : \"\", it.indices[i]);\n    putchar('\\n');\n}",
+    "example": "Combination it = combination_new(5, 2);\nwhile (combination_next(&it)) {\n    for (int i = 0; i < it.r; ++i)\n        print_int(it.indices[i], i+1==it.r ? \"\\n\" : \" \");\n}",
     "test": "Combination c=combination_new(4,2); int k=0; while(combination_next(&c))++k; assert(k==6); Permutation p=permutation_new(4,2); k=0; while(permutation_next(&p))++k; assert(k==12);",
     "symbols": [
       "combination_new",
