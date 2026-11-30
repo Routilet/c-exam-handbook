@@ -145,7 +145,7 @@ def build():
         for ident,tab in QUICK_DATA["tables"].items():
             title=QUICK_TITLES.get(ident,ident)
             cols=tab["columns"]; n=len(cols)
-            fractions={2:[.32,.68],3:[.41,.18,.41],4:[.20,.17,.34,.29]}[n]
+            fractions={2:[.32,.68],3:[.41,.18,.41],4:[.20,.17,.34,.29]}.get(n,[1/n]*n)
             widths=[(W-2*M)*v for v in fractions]
             def cells(row):
                 return [list(wrap(format_cell(v),w-12,9.0)) or [""] for v,w in zip(row,widths)]
