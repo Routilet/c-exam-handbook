@@ -23,8 +23,8 @@ MUTED = "#596b7b"
 PAPER = "#f2f5f7"
 TEMPLATE_TITLE = "初始模板"
 TITLE = "C 语言考试手册"
-SUBTITLE = "开发预览 · 第一阶段"
-INTRO = "仅供样板审查。复制初始模板，再将需要的板子放到 main 之前；重复定义自行去除。"
+SUBTITLE = "开发预览 · 全量迁移"
+INTRO = "仅供开发审查。复制初始模板，再将需要的板子放到 main 之前；重复定义自行去除。"
 CONVENTIONS = [
     "C99；下标从 0 开始，n 为有效元素数量，capacity 为元素容量（字符串含 NUL）。",
     "常用标准库已包含在模板中。断言不得包含必须执行的操作；NDEBUG 会禁用断言。",
@@ -43,6 +43,8 @@ TEMPLATE_SIGS = [
     "void print_lls(const long long *a, int n, const char *separator, const char *end);",
     "void print_doubles(const double *a, int n, int digits, const char *separator, const char *end);"
 ]
+QUICK_DATA=json.loads((ROOT/"quick.json").read_text(encoding="utf-8"))
+QUICK_TITLES = dict(integers="整数类型", floating="浮点类型", literals="常量与字面量", io_objects="常用对象与标记", formatted_io="格式化输入输出", format_basic="基础格式速查", format_variations="常用格式变化", math_common="常用数学函数", integer_abs="整数绝对值", strings="字符串函数", file_io="文件操作", file_modes="文件打开模式", allocation="分配与释放", memory_ops="内存操作")
 QUICK = [
     ("格式控制符", "%d int    %lld long long    %lf scanf double    %f printf double"),
     ("字符串", "strlen(s)    strcmp(a,b)    strcpy(dest,src)    strstr(s,sub)"),
@@ -54,7 +56,7 @@ def build():
     DIST.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         chars = TITLE+SUBTITLE+INTRO+"".join(CONVENTIONS)+str(QUICK)+str(GROUPS)+"目录初始模板语言速查函数参考源码返回模板用法开发预览第一阶段仅示意尚未覆盖全部条目常用标准库高频输入输出完整签名示例数组容量精度分隔符结束符阅读源文件源码页仅代码图标左返回参考右返回目录页版"
-        chars += Path(__file__).read_text(encoding="utf-8")
+        chars += Path(__file__).read_text(encoding="utf-8") + str(QUICK_DATA) + "±×"
         fontpath=Path(tmp)/"cjk.ttf"
         embed_cjk("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",fontpath,chars)
         pdfmetrics.registerFont(TTFont("CJK",str(fontpath)))
@@ -107,27 +109,46 @@ def build():
             return y
         c.bookmarkPage("toc");c.addOutlineEntry("目录","toc",0,False)
         text(M,H-52,TITLE,24);text(M,H-80,SUBTITLE,12,MUTED)
-        y=para(INTRO,H-108)
-        y-=10
-        text(M,y,"目录",16);y-=26
-        text(M,y,"功能",10,MUTED);text(W-161,y,"参考",10,BLUE);text(W-90,y,"源码",10,BROWN)
-        y-=20
-        for g in [{"id":"template","title":TEMPLATE_TITLE}]+GROUPS:
-            c.setStrokeColor(HexColor("#e0e6ea"));c.line(M,y-8,W-M,y-8)
-            text(M,y,g["title"],11)
-            link(W-161,y,"参考","ref_"+g["id"])
-            link(W-90,y,"源码","src_"+g["id"],BROWN)
-            y-=25
-        link(M,y-5,"语言速查","quick")
-        y-=38
+        y=para(INTRO,H-108,10)-10
+        text(M,y,"目录",16);y-=24
+        items=[{"id":"template","title":TEMPLATE_TITLE}]+GROUPS
+        half=(len(items)+1)//2
+        col=(W-2*M-16)/2
+        y0=y
+        for i,g in enumerate(items):
+            x=M+(col+16)*(i//half); yy=y0-23*(i%half)
+            text(x,yy,g["title"],9.1)
+            link(x+col-66,yy,"参考","ref_"+g["id"])
+            link(x+col-32,yy,"源码","src_"+g["id"],BROWN)
+        y=y0-23*half-4
+        link(M,y,"语言速查","quick")
+        y-=28
         for s in CONVENTIONS:
-            y=para(s,y,9.5,MUTED)-4
-        if y<40:raise ValueError("TOC overflow")
+            y=para(s,y,8.9,MUTED)-3
+        if y<30:raise ValueError("TOC overflow")
         finish()
         top("语言速查","quick")
-        y=H-95
-        for title,body in QUICK:
-            text(M,y,title,13,BLUE);y-=22;y=para(body,y)-20
+        y=H-88
+        for ident,tab in QUICK_DATA["tables"].items():
+            title=QUICK_TITLES.get(ident,ident)
+            if y<150:
+                finish()
+                text(M,H-48,"语言速查",19)
+                link(W-96,H-44,"目录","toc")
+                y=H-88
+            text(M,y,title,14,BLUE);y-=23
+            for row in tab["rows"]:
+                s="  |  ".join(str(v).replace("\x60","").replace("$","").replace("\\pm","±").replace("\\times","×") for v in row if v)
+                lines=list(wrap(s,W-2*M,9.8))
+                if y-len(lines)*15<44:
+                    finish()
+                    text(M,H-48,"语言速查",19)
+                    link(W-96,H-44,"目录","toc")
+                    y=H-88
+                for ln in lines:
+                    text(M,y,ln,9.8);y-=15
+                y-=5
+            y-=12
         finish()
         top(TEMPLATE_TITLE+" · 参考","ref_template","src_template")
         y=para("常用标准库与高频 IO；其他 IO 功能从后续源码页按需复制。",H-90)-12
@@ -138,7 +159,7 @@ def build():
         y=0
         for g in GROUPS:
             # Keep each reference group together, with precise section destinations.
-            needed=74+sum(1 for _ in wrap(g["desc"],W-2*M,10.5))*17.4
+            needed=90+sum(1 for _ in wrap(g["desc"],W-2*M,10.5))*17.4
             needed+=sum(sum(1 for _ in wrap(ln,W-2*M,8.7,"Mono"))*13 for ln in g["sigs"]+g["example"].splitlines())
             if y-needed<44:
                 if y:finish()

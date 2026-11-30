@@ -43,6 +43,7 @@ run(base,'long long a[2]; double b[2]; read_lls(a,2,2); read_doubles(b,2,2); ass
 run(base,"char s[2]; read_word(s,2);","abc",fail=True)
 run(base+extract("eof")+extract("line"),'int x; assert(try_read_int(&x) && x==3); char s[20]; read_line(s,20); assert(!strcmp(s,"hello")); assert(!try_read_int(&x));',"3 rest\r\nhello\n  ")
 for g in groups:
-    run(base+extract(g["id"]),g["test"],g.get("input",""),g.get("output"))
-run(base+"".join(extract(g["id"]) for g in groups if g["id"] not in ("dfs","bfs")))
+    run(base+extract(g["id"])+g.get("prelude",""),g["test"],g.get("input",""),g.get("output"))
+run(base+"".join(extract(g["id"]) for g in groups if g["id"] not in ("dfs","bfs","records")))
+run(base+extract("records"))
 print("PDF extraction, links, all selected groups and IO regression checks passed.")
