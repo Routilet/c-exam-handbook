@@ -30,7 +30,9 @@ for page in {v[0] for regions in layout.values() for v in regions}:
     parts=[p.get_text(clip=pymupdf.Rect(0,a,p.rect.width,b)) for _,a,b in regions]
     assert norm(p.get_text())==norm("\n".join(parts)), "Non-code selectable text on source page"
 base=template[:template.index("int main(void)")]
-assert all("\ufffd" not in p.get_text() and "\x00" not in p.get_text() for p in doc), "Missing glyph"
+for p in doc:
+    s=p.get_text()
+    assert "\ufffd" not in s and "\x00" not in s, ("Missing glyph",p.number+1,repr(s))
 assert len(doc[0].get_links())==2*(len(groups)+1)+1
 assert len(doc.get_toc())==2*(len(groups)+1)+2
 def run(code,body="",input="",expected=None,fail=False):

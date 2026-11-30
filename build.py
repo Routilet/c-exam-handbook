@@ -132,10 +132,9 @@ def build():
         finish()
         top("语言速查","quick")
         y=H-88
-        superscript=str.maketrans("0123456789-+","⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺")
         def format_cell(v):
             s=str(v).replace("\x60","").replace("$","").replace("\\pm","±").replace("\\times","×")
-            return re.sub(r"\^\{([-+0-9]+)\}",lambda m:m.group(1).translate(superscript),s)
+            return re.sub(r"\^\{([-+0-9]+)\}",lambda m:"^"+("("+m.group(1)+")" if m.group(1).startswith("-") else m.group(1)),s)
         def next_quick():
             finish()
             text(M,H-48,"语言速查",19)
