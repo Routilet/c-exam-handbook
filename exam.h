@@ -318,6 +318,20 @@ int values_doubles(double *destination,
     return (int)count;
 }
 
+int range_doubles(double *destination, double first, double stop,
+                  double step, size_t capacity) {
+    if (!isfinite(first) || !isfinite(stop) || !isfinite(step) || step == 0) abort();
+    int n = 0;
+    for (double x = first; step > 0 ? x < stop : x > stop; ) {
+        if ((size_t)n >= capacity || n == INT_MAX) abort();
+        destination[n++] = x;
+        double next = x + step;
+        if (next == x) abort();
+        x = next;
+    }
+    return n;
+}
+
 // ---- GROUP:fill | 数组填充与复制 ----
 void fill_ints(int *a, int n, int value, size_t capacity) {
     if (n < 0 || (size_t)n > capacity) abort();
@@ -376,6 +390,16 @@ void reverse_doubles(double *a,int n) {
     for(int i=0;i<n/2;++i) {
         double t=a[i];a[i]=a[n-1-i];a[n-1-i]=t;
     }
+}
+
+void swap_lls(long long *a, int i, int j) {
+    assert(i >= 0 && j >= 0);
+    long long temp = a[i]; a[i] = a[j]; a[j] = temp;
+}
+
+void swap_doubles(double *a, int i, int j) {
+    assert(i >= 0 && j >= 0);
+    double temp = a[i]; a[i] = a[j]; a[j] = temp;
 }
 
 // ===== 数组统计 =====
@@ -655,6 +679,21 @@ double median_doubles(const double *a, int n) {
     return result;
 }
 
+double median_sorted_ints(const int *a, int n) {
+    assert(n > 0);
+    return n % 2 ? (double)a[n / 2] : (double)a[n / 2 - 1] / 2.0 + (double)a[n / 2] / 2.0;
+}
+
+double median_sorted_lls(const long long *a, int n) {
+    assert(n > 0);
+    return n % 2 ? (double)a[n / 2] : (double)a[n / 2 - 1] / 2.0 + (double)a[n / 2] / 2.0;
+}
+
+double median_sorted_doubles(const double *a, int n) {
+    assert(n > 0);
+    return n % 2 ? (double)a[n / 2] : (double)a[n / 2 - 1] / 2.0 + (double)a[n / 2] / 2.0;
+}
+
 // ---- GROUP:frequency | 频数统计 ----
 void frequency_ints(const int *values, int n,
                                        int *frequency, int max_value,
@@ -812,6 +851,30 @@ int unique_doubles(double *a, int n) {
     return count;
 }
 
+void bubble_sort_lls(long long *a, int n) {
+    assert(n >= 0);
+    for (int end = n; end > 1; --end) {
+        bool changed = false;
+        for (int j = 1; j < end; ++j) if (a[j-1] > a[j]) {
+            long long temp = a[j-1]; a[j-1] = a[j]; a[j] = temp;
+            changed = true;
+        }
+        if (!changed) break;
+    }
+}
+
+void bubble_sort_doubles(double *a, int n) {
+    assert(n >= 0);
+    for (int end = n; end > 1; --end) {
+        bool changed = false;
+        for (int j = 1; j < end; ++j) if (a[j-1] > a[j]) {
+            double temp = a[j-1]; a[j-1] = a[j]; a[j] = temp;
+            changed = true;
+        }
+        if (!changed) break;
+    }
+}
+
 // ---- GROUP:argsort | 间接排序 ----
 #include <stdint.h>
 
@@ -845,26 +908,88 @@ void argsort_ints(const int *a, int n, int *order,
     free(pairs);
 }
 
+typedef struct { long long value; int index; } LLIndexPair;
+
+int ll_index_compare(const void *left, const void *right) {
+    const LLIndexPair *a = (const LLIndexPair *)left;
+    const LLIndexPair *b = (const LLIndexPair *)right;
+    if (a->value != b->value)
+        return (a->value > b->value) - (a->value < b->value);
+    return (a->index > b->index) - (a->index < b->index);
+}
+
+void argsort_lls(const long long *a, int n, int *order,
+                                     size_t capacity) {
+    if (n < 0 || (size_t)n > capacity)
+        abort();
+    if (n == 0) return;
+    if (!a || !order) abort();
+    if ((size_t)n > SIZE_MAX / sizeof(LLIndexPair))
+        abort();
+    LLIndexPair *pairs = (LLIndexPair *)malloc(
+        (size_t)n * sizeof(*pairs));
+    if (!pairs) abort();
+    for (int i = 0; i < n; ++i) {
+        pairs[i].value = a[i];
+        pairs[i].index = i;
+    }
+    qsort(pairs, (size_t)n, sizeof(*pairs), ll_index_compare);
+    for (int i = 0; i < n; ++i) order[i] = pairs[i].index;
+    free(pairs);
+}
+
+typedef struct { double value; int index; } DoubleIndexPair;
+
+int double_index_compare(const void *left, const void *right) {
+    const DoubleIndexPair *a = (const DoubleIndexPair *)left;
+    const DoubleIndexPair *b = (const DoubleIndexPair *)right;
+    if (a->value != b->value)
+        return (a->value > b->value) - (a->value < b->value);
+    return (a->index > b->index) - (a->index < b->index);
+}
+
+void argsort_doubles(const double *a, int n, int *order,
+                                     size_t capacity) {
+    if (n < 0 || (size_t)n > capacity)
+        abort();
+    if (n == 0) return;
+    if (!a || !order) abort();
+    if ((size_t)n > SIZE_MAX / sizeof(DoubleIndexPair))
+        abort();
+    DoubleIndexPair *pairs = (DoubleIndexPair *)malloc(
+        (size_t)n * sizeof(*pairs));
+    if (!pairs) abort();
+    for (int i = 0; i < n; ++i) {
+        pairs[i].value = a[i];
+        pairs[i].index = i;
+    }
+    qsort(pairs, (size_t)n, sizeof(*pairs), double_index_compare);
+    for (int i = 0; i < n; ++i) order[i] = pairs[i].index;
+    free(pairs);
+}
+
 // ---- GROUP:linear | 线性查找与计数 ----
-int linear_search_ints(const int *a, int n, int key) {
+int find_ints(const int *a, int n, int key) {
     assert(n >= 0);
     for (int i = 0; i < n; ++i) if (a[i] == key) return i;
     return -1;
 }
 
-int find_ints(const int *a, int n, int key) {
-    return linear_search_ints(a, n, key);
-}
-
-int find_lls(const long long *a,int n,long long key) {
-    assert(n >= 0);
-    for(int i=0;i<n;++i)if(a[i]==key)return i;
+int find_range_ints(const int *a, int begin, int end, int key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = begin; i < end; ++i) if (a[i] == key) return i;
     return -1;
 }
 
-int find_doubles(const double *a,int n,double key) {
+int find_last_ints(const int *a, int n, int key) {
     assert(n >= 0);
-    for(int i=0;i<n;++i)if(a[i]==key)return i;
+    for (int i = n; i > 0; ) if (a[--i] == key) return i;
+    return -1;
+}
+
+int find_last_range_ints(const int *a, int begin, int end, int key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = end; i > begin; ) if (a[--i] == key) return i;
     return -1;
 }
 
@@ -875,6 +1000,37 @@ int count_ints(const int *a, int n, int key) {
     return count;
 }
 
+int count_range_ints(const int *a, int begin, int end, int key) {
+    assert(begin >= 0 && end >= begin);
+    int count = 0;
+    for (int i = begin; i < end; ++i) if (a[i] == key) ++count;
+    return count;
+}
+
+int find_lls(const long long *a, int n, long long key) {
+    assert(n >= 0);
+    for (int i = 0; i < n; ++i) if (a[i] == key) return i;
+    return -1;
+}
+
+int find_range_lls(const long long *a, int begin, int end, long long key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = begin; i < end; ++i) if (a[i] == key) return i;
+    return -1;
+}
+
+int find_last_lls(const long long *a, int n, long long key) {
+    assert(n >= 0);
+    for (int i = n; i > 0; ) if (a[--i] == key) return i;
+    return -1;
+}
+
+int find_last_range_lls(const long long *a, int begin, int end, long long key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = end; i > begin; ) if (a[--i] == key) return i;
+    return -1;
+}
+
 int count_lls(const long long *a, int n, long long key) {
     assert(n >= 0);
     int count = 0;
@@ -882,10 +1038,162 @@ int count_lls(const long long *a, int n, long long key) {
     return count;
 }
 
+int count_range_lls(const long long *a, int begin, int end, long long key) {
+    assert(begin >= 0 && end >= begin);
+    int count = 0;
+    for (int i = begin; i < end; ++i) if (a[i] == key) ++count;
+    return count;
+}
+
+int find_doubles(const double *a, int n, double key) {
+    assert(n >= 0);
+    for (int i = 0; i < n; ++i) if (a[i] == key) return i;
+    return -1;
+}
+
+int find_range_doubles(const double *a, int begin, int end, double key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = begin; i < end; ++i) if (a[i] == key) return i;
+    return -1;
+}
+
+int find_last_doubles(const double *a, int n, double key) {
+    assert(n >= 0);
+    for (int i = n; i > 0; ) if (a[--i] == key) return i;
+    return -1;
+}
+
+int find_last_range_doubles(const double *a, int begin, int end, double key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = end; i > begin; ) if (a[--i] == key) return i;
+    return -1;
+}
+
 int count_doubles(const double *a, int n, double key) {
     assert(n >= 0);
     int count = 0;
     for (int i = 0; i < n; ++i) if (a[i] == key) ++count;
+    return count;
+}
+
+int count_range_doubles(const double *a, int begin, int end, double key) {
+    assert(begin >= 0 && end >= begin);
+    int count = 0;
+    for (int i = begin; i < end; ++i) if (a[i] == key) ++count;
+    return count;
+}
+
+int find_uints(const unsigned int *a, int n, unsigned int key) {
+    assert(n >= 0);
+    for (int i = 0; i < n; ++i) if (a[i] == key) return i;
+    return -1;
+}
+
+int find_range_uints(const unsigned int *a, int begin, int end, unsigned int key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = begin; i < end; ++i) if (a[i] == key) return i;
+    return -1;
+}
+
+int find_last_uints(const unsigned int *a, int n, unsigned int key) {
+    assert(n >= 0);
+    for (int i = n; i > 0; ) if (a[--i] == key) return i;
+    return -1;
+}
+
+int find_last_range_uints(const unsigned int *a, int begin, int end, unsigned int key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = end; i > begin; ) if (a[--i] == key) return i;
+    return -1;
+}
+
+int count_uints(const unsigned int *a, int n, unsigned int key) {
+    assert(n >= 0);
+    int count = 0;
+    for (int i = 0; i < n; ++i) if (a[i] == key) ++count;
+    return count;
+}
+
+int count_range_uints(const unsigned int *a, int begin, int end, unsigned int key) {
+    assert(begin >= 0 && end >= begin);
+    int count = 0;
+    for (int i = begin; i < end; ++i) if (a[i] == key) ++count;
+    return count;
+}
+
+int find_ulls(const unsigned long long *a, int n, unsigned long long key) {
+    assert(n >= 0);
+    for (int i = 0; i < n; ++i) if (a[i] == key) return i;
+    return -1;
+}
+
+int find_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = begin; i < end; ++i) if (a[i] == key) return i;
+    return -1;
+}
+
+int find_last_ulls(const unsigned long long *a, int n, unsigned long long key) {
+    assert(n >= 0);
+    for (int i = n; i > 0; ) if (a[--i] == key) return i;
+    return -1;
+}
+
+int find_last_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = end; i > begin; ) if (a[--i] == key) return i;
+    return -1;
+}
+
+int count_ulls(const unsigned long long *a, int n, unsigned long long key) {
+    assert(n >= 0);
+    int count = 0;
+    for (int i = 0; i < n; ++i) if (a[i] == key) ++count;
+    return count;
+}
+
+int count_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key) {
+    assert(begin >= 0 && end >= begin);
+    int count = 0;
+    for (int i = begin; i < end; ++i) if (a[i] == key) ++count;
+    return count;
+}
+
+int find_chars(const char *a, int n, char key) {
+    assert(n >= 0);
+    for (int i = 0; i < n; ++i) if (a[i] == key) return i;
+    return -1;
+}
+
+int find_range_chars(const char *a, int begin, int end, char key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = begin; i < end; ++i) if (a[i] == key) return i;
+    return -1;
+}
+
+int find_last_chars(const char *a, int n, char key) {
+    assert(n >= 0);
+    for (int i = n; i > 0; ) if (a[--i] == key) return i;
+    return -1;
+}
+
+int find_last_range_chars(const char *a, int begin, int end, char key) {
+    assert(begin >= 0 && end >= begin);
+    for (int i = end; i > begin; ) if (a[--i] == key) return i;
+    return -1;
+}
+
+int count_chars(const char *a, int n, char key) {
+    assert(n >= 0);
+    int count = 0;
+    for (int i = 0; i < n; ++i) if (a[i] == key) ++count;
+    return count;
+}
+
+int count_range_chars(const char *a, int begin, int end, char key) {
+    assert(begin >= 0 && end >= begin);
+    int count = 0;
+    for (int i = begin; i < end; ++i) if (a[i] == key) ++count;
     return count;
 }
 
@@ -912,9 +1220,106 @@ int upper_bound_ints(const int *a, int n, int key) {
     return l;
 }
 
-int binary_search_ints(const int *a, int n, int key) {
-    int p = lower_bound_ints(a, n, key);
-    return p < n && a[p] == key ? p : -1;
+int lower_bound_range_ints(const int *a, int begin, int end, int key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int upper_bound_range_ints(const int *a, int begin, int end, int key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int find_sorted_ints(const int *a, int n, int key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < n && a[l] == key ? l : -1;
+}
+
+int find_sorted_range_ints(const int *a, int begin, int end, int key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < end && a[l] == key ? l : -1;
+}
+
+int find_last_sorted_ints(const int *a, int n, int key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > 0 && a[l - 1] == key ? l - 1 : -1;
+}
+
+int find_last_sorted_range_ints(const int *a, int begin, int end, int key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > begin && a[l - 1] == key ? l - 1 : -1;
+}
+
+int count_sorted_ints(const int *a, int n, int key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
+}
+
+int count_sorted_range_ints(const int *a, int begin, int end, int key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
 }
 
 int lower_bound_lls(const long long *a, int n, long long key) {
@@ -939,9 +1344,106 @@ int upper_bound_lls(const long long *a, int n, long long key) {
     return l;
 }
 
-int binary_search_lls(const long long *a, int n, long long key) {
-    int p = lower_bound_lls(a, n, key);
-    return p < n && a[p] == key ? p : -1;
+int lower_bound_range_lls(const long long *a, int begin, int end, long long key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int upper_bound_range_lls(const long long *a, int begin, int end, long long key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int find_sorted_lls(const long long *a, int n, long long key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < n && a[l] == key ? l : -1;
+}
+
+int find_sorted_range_lls(const long long *a, int begin, int end, long long key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < end && a[l] == key ? l : -1;
+}
+
+int find_last_sorted_lls(const long long *a, int n, long long key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > 0 && a[l - 1] == key ? l - 1 : -1;
+}
+
+int find_last_sorted_range_lls(const long long *a, int begin, int end, long long key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > begin && a[l - 1] == key ? l - 1 : -1;
+}
+
+int count_sorted_lls(const long long *a, int n, long long key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
+}
+
+int count_sorted_range_lls(const long long *a, int begin, int end, long long key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
 }
 
 int lower_bound_doubles(const double *a, int n, double key) {
@@ -966,9 +1468,478 @@ int upper_bound_doubles(const double *a, int n, double key) {
     return l;
 }
 
-int binary_search_doubles(const double *a, int n, double key) {
-    int p = lower_bound_doubles(a, n, key);
-    return p < n && a[p] == key ? p : -1;
+int lower_bound_range_doubles(const double *a, int begin, int end, double key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int upper_bound_range_doubles(const double *a, int begin, int end, double key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int find_sorted_doubles(const double *a, int n, double key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < n && a[l] == key ? l : -1;
+}
+
+int find_sorted_range_doubles(const double *a, int begin, int end, double key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < end && a[l] == key ? l : -1;
+}
+
+int find_last_sorted_doubles(const double *a, int n, double key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > 0 && a[l - 1] == key ? l - 1 : -1;
+}
+
+int find_last_sorted_range_doubles(const double *a, int begin, int end, double key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > begin && a[l - 1] == key ? l - 1 : -1;
+}
+
+int count_sorted_doubles(const double *a, int n, double key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
+}
+
+int count_sorted_range_doubles(const double *a, int begin, int end, double key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
+}
+
+int lower_bound_uints(const unsigned int *a, int n, unsigned int key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int upper_bound_uints(const unsigned int *a, int n, unsigned int key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int lower_bound_range_uints(const unsigned int *a, int begin, int end, unsigned int key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int upper_bound_range_uints(const unsigned int *a, int begin, int end, unsigned int key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int find_sorted_uints(const unsigned int *a, int n, unsigned int key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < n && a[l] == key ? l : -1;
+}
+
+int find_sorted_range_uints(const unsigned int *a, int begin, int end, unsigned int key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < end && a[l] == key ? l : -1;
+}
+
+int find_last_sorted_uints(const unsigned int *a, int n, unsigned int key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > 0 && a[l - 1] == key ? l - 1 : -1;
+}
+
+int find_last_sorted_range_uints(const unsigned int *a, int begin, int end, unsigned int key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > begin && a[l - 1] == key ? l - 1 : -1;
+}
+
+int count_sorted_uints(const unsigned int *a, int n, unsigned int key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
+}
+
+int count_sorted_range_uints(const unsigned int *a, int begin, int end, unsigned int key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
+}
+
+int lower_bound_ulls(const unsigned long long *a, int n, unsigned long long key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int upper_bound_ulls(const unsigned long long *a, int n, unsigned long long key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int lower_bound_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int upper_bound_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int find_sorted_ulls(const unsigned long long *a, int n, unsigned long long key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < n && a[l] == key ? l : -1;
+}
+
+int find_sorted_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < end && a[l] == key ? l : -1;
+}
+
+int find_last_sorted_ulls(const unsigned long long *a, int n, unsigned long long key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > 0 && a[l - 1] == key ? l - 1 : -1;
+}
+
+int find_last_sorted_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > begin && a[l - 1] == key ? l - 1 : -1;
+}
+
+int count_sorted_ulls(const unsigned long long *a, int n, unsigned long long key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
+}
+
+int count_sorted_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
+}
+
+int lower_bound_chars(const char *a, int n, char key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int upper_bound_chars(const char *a, int n, char key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int lower_bound_range_chars(const char *a, int begin, int end, char key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int upper_bound_range_chars(const char *a, int begin, int end, char key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l;
+}
+
+int find_sorted_chars(const char *a, int n, char key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < n && a[l] == key ? l : -1;
+}
+
+int find_sorted_range_chars(const char *a, int begin, int end, char key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    return l < end && a[l] == key ? l : -1;
+}
+
+int find_last_sorted_chars(const char *a, int n, char key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > 0 && a[l - 1] == key ? l - 1 : -1;
+}
+
+int find_last_sorted_range_chars(const char *a, int begin, int end, char key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l > begin && a[l - 1] == key ? l - 1 : -1;
+}
+
+int count_sorted_chars(const char *a, int n, char key) {
+    assert(n >= 0);
+    int l = 0, r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = n;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
+}
+
+int count_sorted_range_chars(const char *a, int begin, int end, char key) {
+    assert(begin >= 0 && end >= begin);
+    int l = begin, r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] < key) l = m + 1;
+        else r = m;
+    }
+    int first = l;
+    r = end;
+    while (l < r) {
+        int m = l + (r - l) / 2;
+        if (a[m] <= key) l = m + 1;
+        else r = m;
+    }
+    return l - first;
 }
 
 // ===== 数组区间与序列 =====
@@ -1018,6 +1989,85 @@ long long max_forward_diff_ints(const int *a, int n) {
     return best;
 }
 
+#include <limits.h>
+
+long long max_subarray_sum_lls(const long long *a, int n) {
+    assert(n > 0);
+    long long best = a[0], running = a[0];
+    for (int i = 1; i < n; ++i) {
+        running = running > 0 ? running + a[i] : a[i];
+        if (running > best) best = running;
+    }
+    return best;
+}
+
+int longest_equal_run_lls(const long long *a, int n) {
+    assert(n >= 0);
+    if (n == 0) return 0;
+    int best = 1, run = 1;
+    for (int i = 1; i < n; ++i) {
+        run = a[i] == a[i-1] ? run+1 : 1;
+        if (run > best) best = run;
+    }
+    return best;
+}
+
+int longest_plus_one_run_lls(const long long *a, int n) {
+    assert(n >= 0);
+    if (n == 0) return 0;
+    int best = 1, run = 1;
+    for (int i = 1; i < n; ++i) {
+        run = a[i-1] != LLONG_MAX && a[i] == a[i-1] + 1 ? run+1 : 1;
+        if (run > best) best = run;
+    }
+    return best;
+}
+
+long long max_forward_diff_lls(const long long *a, int n) {
+    assert(n >= 2);
+    long long max_before = a[0];
+    long long best = (long long)a[0] - a[1];
+    for (int i = 1; i < n; ++i) {
+        long long diff = (long long)max_before - a[i];
+        if (diff > best) best = diff;
+        if (a[i] > max_before) max_before = a[i];
+    }
+    return best;
+}
+
+double max_subarray_sum_doubles(const double *a, int n) {
+    assert(n > 0);
+    double best = a[0], running = a[0];
+    for (int i = 1; i < n; ++i) {
+        running = running > 0 ? running + a[i] : a[i];
+        if (running > best) best = running;
+    }
+    return best;
+}
+
+int longest_equal_run_doubles(const double *a, int n) {
+    assert(n >= 0);
+    if (n == 0) return 0;
+    int best = 1, run = 1;
+    for (int i = 1; i < n; ++i) {
+        run = a[i] == a[i-1] ? run+1 : 1;
+        if (run > best) best = run;
+    }
+    return best;
+}
+
+double max_forward_diff_doubles(const double *a, int n) {
+    assert(n >= 2);
+    double max_before = a[0];
+    double best = (double)a[0] - a[1];
+    for (int i = 1; i < n; ++i) {
+        double diff = (double)max_before - a[i];
+        if (diff > best) best = diff;
+        if (a[i] > max_before) max_before = a[i];
+    }
+    return best;
+}
+
 // ---- GROUP:prefix | 前缀和 ----
 void build_prefix_ints(const int *a, int n, long long *prefix,
                        size_t capacity) {
@@ -1029,6 +2079,29 @@ void build_prefix_ints(const int *a, int n, long long *prefix,
 }
 
 long long prefix_range_sum(const long long *prefix, int begin, int end) {
+    assert(begin >= 0 && end >= begin);
+    return prefix[end] - prefix[begin];
+}
+
+void build_prefix_lls(const long long *a, int n, long long *prefix,
+                       size_t capacity) {
+    if (n < 0 || (size_t)n >= capacity || !prefix || (n && !a))
+        abort();
+    prefix[0] = 0;
+    for (int i = 0; i < n; ++i)
+        prefix[i + 1] = prefix[i] + a[i];
+}
+
+void build_prefix_doubles(const double *a, int n, double *prefix,
+                       size_t capacity) {
+    if (n < 0 || (size_t)n >= capacity || !prefix || (n && !a))
+        abort();
+    prefix[0] = 0;
+    for (int i = 0; i < n; ++i)
+        prefix[i + 1] = prefix[i] + a[i];
+}
+
+double prefix_range_sum_doubles(const double *prefix, int begin, int end) {
     assert(begin >= 0 && end >= begin);
     return prefix[end] - prefix[begin];
 }
@@ -1057,6 +2130,44 @@ void diff_to_lls(const long long *difference, int n,
     if (n < 0 || (size_t)n > capacity)
         abort();
     long long current = 0;
+    for (int i = 0; i < n; ++i) {
+        current = current + difference[i];
+        out[i] = current;
+    }
+}
+
+void build_diff_lls(const long long *a, int n,
+                                        long long *difference, size_t capacity) {
+    if (n < 0 || (size_t)n >= capacity)
+        abort();
+    for (int i = 0; i < n; ++i)
+        difference[i] = (long long)a[i] - (i ? (long long)a[i-1] : 0);
+    difference[n] = 0;
+}
+
+void build_diff_doubles(const double *a, int n,
+                                        double *difference, size_t capacity) {
+    if (n < 0 || (size_t)n >= capacity)
+        abort();
+    for (int i = 0; i < n; ++i)
+        difference[i] = (double)a[i] - (i ? (double)a[i-1] : 0);
+    difference[n] = 0;
+}
+
+void diff_range_add_doubles(double *difference, int n,
+                                  int begin, int end, double delta) {
+    if (n < 0 || begin < 0 || begin > end || end > n)
+        abort();
+    if (begin == end) return;
+    difference[begin] = difference[begin] + delta;
+    difference[end] = difference[end] - delta;
+}
+
+void diff_to_doubles(const double *difference, int n,
+                                    double *out, size_t capacity) {
+    if (n < 0 || (size_t)n > capacity)
+        abort();
+    double current = 0;
     for (int i = 0; i < n; ++i) {
         current = current + difference[i];
         out[i] = current;
@@ -2213,6 +3324,250 @@ bool permutation_next(Permutation *it) {
     }
     it->finished = 1;
     return false;
+}
+
+// ===== 映射与数据结构 =====
+
+// ---- GROUP:map_int | 整数 Map ----
+#define INT_MAP_CAP 10000
+#define INT_MAP_SLOTS (2 * INT_MAP_CAP + 1)
+
+typedef struct {
+    int keys[INT_MAP_CAP];
+    int slots[INT_MAP_SLOTS];
+    int size;
+} IntMap;
+
+int int_map_slot(const IntMap *m, int key) {
+    unsigned long long h = (unsigned long long)key;
+    h ^= h >> 33;
+    h *= 0xff51afd7ed558ccdULL;
+    h ^= h >> 33;
+    int p = (int)(h % INT_MAP_SLOTS);
+    while (m->slots[p] && m->keys[m->slots[p] - 1] != key)
+        p = (p + 1) % INT_MAP_SLOTS;
+    return p;
+}
+
+int int_map_find(const IntMap *m, int key) {
+    return m->slots[int_map_slot(m, key)] - 1;
+}
+
+int int_map_get_or_add(IntMap *m, int key) {
+    int p = int_map_slot(m, key);
+    if (m->slots[p]) return m->slots[p] - 1;
+    if (m->size >= INT_MAP_CAP) abort();
+    int id = m->size++;
+    m->keys[id] = key;
+    m->slots[p] = id + 1;
+    return id;
+}
+
+// ---- GROUP:map_ll | 长整数 Map ----
+#define LL_MAP_CAP 10000
+#define LL_MAP_SLOTS (2 * LL_MAP_CAP + 1)
+
+typedef struct {
+    long long keys[LL_MAP_CAP];
+    int slots[LL_MAP_SLOTS];
+    int size;
+} LLMap;
+
+int ll_map_slot(const LLMap *m, long long key) {
+    unsigned long long h = (unsigned long long)key;
+    h ^= h >> 33;
+    h *= 0xff51afd7ed558ccdULL;
+    h ^= h >> 33;
+    int p = (int)(h % LL_MAP_SLOTS);
+    while (m->slots[p] && m->keys[m->slots[p] - 1] != key)
+        p = (p + 1) % LL_MAP_SLOTS;
+    return p;
+}
+
+int ll_map_find(const LLMap *m, long long key) {
+    return m->slots[ll_map_slot(m, key)] - 1;
+}
+
+int ll_map_get_or_add(LLMap *m, long long key) {
+    int p = ll_map_slot(m, key);
+    if (m->slots[p]) return m->slots[p] - 1;
+    if (m->size >= LL_MAP_CAP) abort();
+    int id = m->size++;
+    m->keys[id] = key;
+    m->slots[p] = id + 1;
+    return id;
+}
+
+// ---- GROUP:map_uint | 无符号整数 Map ----
+#define UINT_MAP_CAP 10000
+#define UINT_MAP_SLOTS (2 * UINT_MAP_CAP + 1)
+
+typedef struct {
+    unsigned int keys[UINT_MAP_CAP];
+    int slots[UINT_MAP_SLOTS];
+    int size;
+} UIntMap;
+
+int uint_map_slot(const UIntMap *m, unsigned int key) {
+    unsigned long long h = (unsigned long long)key;
+    h ^= h >> 33;
+    h *= 0xff51afd7ed558ccdULL;
+    h ^= h >> 33;
+    int p = (int)(h % UINT_MAP_SLOTS);
+    while (m->slots[p] && m->keys[m->slots[p] - 1] != key)
+        p = (p + 1) % UINT_MAP_SLOTS;
+    return p;
+}
+
+int uint_map_find(const UIntMap *m, unsigned int key) {
+    return m->slots[uint_map_slot(m, key)] - 1;
+}
+
+int uint_map_get_or_add(UIntMap *m, unsigned int key) {
+    int p = uint_map_slot(m, key);
+    if (m->slots[p]) return m->slots[p] - 1;
+    if (m->size >= UINT_MAP_CAP) abort();
+    int id = m->size++;
+    m->keys[id] = key;
+    m->slots[p] = id + 1;
+    return id;
+}
+
+// ---- GROUP:map_ull | 无符号长整数 Map ----
+#define ULL_MAP_CAP 10000
+#define ULL_MAP_SLOTS (2 * ULL_MAP_CAP + 1)
+
+typedef struct {
+    unsigned long long keys[ULL_MAP_CAP];
+    int slots[ULL_MAP_SLOTS];
+    int size;
+} ULLMap;
+
+int ull_map_slot(const ULLMap *m, unsigned long long key) {
+    unsigned long long h = (unsigned long long)key;
+    h ^= h >> 33;
+    h *= 0xff51afd7ed558ccdULL;
+    h ^= h >> 33;
+    int p = (int)(h % ULL_MAP_SLOTS);
+    while (m->slots[p] && m->keys[m->slots[p] - 1] != key)
+        p = (p + 1) % ULL_MAP_SLOTS;
+    return p;
+}
+
+int ull_map_find(const ULLMap *m, unsigned long long key) {
+    return m->slots[ull_map_slot(m, key)] - 1;
+}
+
+int ull_map_get_or_add(ULLMap *m, unsigned long long key) {
+    int p = ull_map_slot(m, key);
+    if (m->slots[p]) return m->slots[p] - 1;
+    if (m->size >= ULL_MAP_CAP) abort();
+    int id = m->size++;
+    m->keys[id] = key;
+    m->slots[p] = id + 1;
+    return id;
+}
+
+// ---- GROUP:map_double | 浮点 Map ----
+#define DOUBLE_MAP_CAP 10000
+#define DOUBLE_MAP_SLOTS (2 * DOUBLE_MAP_CAP + 1)
+
+typedef struct {
+    double keys[DOUBLE_MAP_CAP];
+    int slots[DOUBLE_MAP_SLOTS];
+    int size;
+} DoubleMap;
+
+int double_map_slot(const DoubleMap *m, double key) {
+    if (!isfinite(key)) abort();
+    int exponent = 0;
+    double fraction = frexp(fabs(key), &exponent);
+    unsigned long long h = (unsigned long long)ldexp(fraction, 53);
+    h ^= (unsigned long long)exponent * 0x9e3779b97f4a7c15ULL;
+    if (key < 0) h ^= 0x8000000000000000ULL;
+    h ^= h >> 33;
+    h *= 0xff51afd7ed558ccdULL;
+    h ^= h >> 33;
+    int p = (int)(h % DOUBLE_MAP_SLOTS);
+    while (m->slots[p] && m->keys[m->slots[p] - 1] != key)
+        p = (p + 1) % DOUBLE_MAP_SLOTS;
+    return p;
+}
+
+int double_map_find(const DoubleMap *m, double key) {
+    return m->slots[double_map_slot(m, key)] - 1;
+}
+
+int double_map_get_or_add(DoubleMap *m, double key) {
+    int p = double_map_slot(m, key);
+    if (m->slots[p]) return m->slots[p] - 1;
+    if (m->size >= DOUBLE_MAP_CAP) abort();
+    int id = m->size++;
+    m->keys[id] = key;
+    m->slots[p] = id + 1;
+    return id;
+}
+
+// ---- GROUP:map_char | 字符 Map ----
+#include <limits.h>
+
+#define CHAR_MAP_CAP (UCHAR_MAX + 1u)
+typedef struct {
+    char keys[CHAR_MAP_CAP];
+    int slots[CHAR_MAP_CAP];
+    int size;
+} CharMap;
+
+int char_map_find(const CharMap *m, char key) {
+    return m->slots[(unsigned char)key] - 1;
+}
+
+int char_map_get_or_add(CharMap *m, char key) {
+    unsigned char p = (unsigned char)key;
+    if (m->slots[p]) return m->slots[p] - 1;
+    int id = m->size++;
+    m->keys[id] = key;
+    m->slots[p] = id + 1;
+    return id;
+}
+
+// ---- GROUP:map_string | 字符串 Map ----
+#define STRING_MAP_CAP 10000
+#define STRING_MAP_SLOTS (2 * STRING_MAP_CAP + 1)
+#define STRING_MAP_WIDTH 100
+
+typedef struct {
+    char keys[STRING_MAP_CAP][STRING_MAP_WIDTH];
+    int slots[STRING_MAP_SLOTS];
+    int size;
+} StringMap;
+
+int string_map_slot(const StringMap *m, const char *key) {
+    if (strlen(key) >= STRING_MAP_WIDTH) abort();
+    unsigned long long h = 14695981039346656037ULL;
+    for (const unsigned char *s = (const unsigned char *)key; *s; ++s)
+        h = (h ^ *s) * 1099511628211ULL;
+    h ^= h >> 33;
+    h *= 0xff51afd7ed558ccdULL;
+    h ^= h >> 33;
+    int p = (int)(h % STRING_MAP_SLOTS);
+    while (m->slots[p] && strcmp(m->keys[m->slots[p] - 1], key) != 0)
+        p = (p + 1) % STRING_MAP_SLOTS;
+    return p;
+}
+
+int string_map_find(const StringMap *m, const char *key) {
+    return m->slots[string_map_slot(m, key)] - 1;
+}
+
+int string_map_get_or_add(StringMap *m, const char *key) {
+    int p = string_map_slot(m, key);
+    if (m->slots[p]) return m->slots[p] - 1;
+    if (m->size >= STRING_MAP_CAP) abort();
+    int id = m->size++;
+    strcpy(m->keys[id], key);
+    m->slots[p] = id + 1;
+    return id;
 }
 
 #endif /* C_EXAM_H_INCLUDED */
