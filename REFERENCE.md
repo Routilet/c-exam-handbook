@@ -32,45 +32,55 @@
   - [整行与原始字符](#整行与原始字符-ref_line) · [源码](exam.h#L198) · `GROUP:line`
 - **[数组构造与修改](#数组构造与修改-cat_array_basic)**
   - [数组构造](#数组构造-ref_construct) · [源码](exam.h#L257) · `GROUP:construct`
-  - [数组填充与复制](#数组填充与复制-ref_fill) · [源码](exam.h#L321) · `GROUP:fill`
-  - [交换与反转](#交换与反转-ref_reverse) · [源码](exam.h#L352) · `GROUP:reverse`
+  - [数组填充与复制](#数组填充与复制-ref_fill) · [源码](exam.h#L335) · `GROUP:fill`
+  - [交换与反转](#交换与反转-ref_reverse) · [源码](exam.h#L366) · `GROUP:reverse`
 - **[数组统计](#数组统计-cat_array_stats)**
-  - [数组求和](#数组求和-ref_sum) · [源码](exam.h#L383) · `GROUP:sum`
-  - [数组极值与下标](#数组极值与下标-ref_extreme) · [源码](exam.h#L418) · `GROUP:extreme`
-  - [均值、方差与标准差](#均值方差与标准差-ref_statistics) · [源码](exam.h#L519) · `GROUP:statistics`
-  - [中位数](#中位数-ref_median) · [源码](exam.h#L594) · `GROUP:median`
-  - [频数统计](#频数统计-ref_frequency) · [源码](exam.h#L658) · `GROUP:frequency`
+  - [数组求和](#数组求和-ref_sum) · [源码](exam.h#L407) · `GROUP:sum`
+  - [数组极值与下标](#数组极值与下标-ref_extreme) · [源码](exam.h#L442) · `GROUP:extreme`
+  - [均值、方差与标准差](#均值方差与标准差-ref_statistics) · [源码](exam.h#L543) · `GROUP:statistics`
+  - [中位数](#中位数-ref_median) · [源码](exam.h#L618) · `GROUP:median`
+  - [频数统计](#频数统计-ref_frequency) · [源码](exam.h#L697) · `GROUP:frequency`
 - **[数组排序与查找](#数组排序与查找-cat_array_order)**
-  - [数组排序](#数组排序-ref_sort) · [源码](exam.h#L676) · `GROUP:sort`
-  - [冒泡排序与去重](#冒泡排序与去重-ref_unique) · [源码](exam.h#L739) · `GROUP:unique`
-  - [间接排序](#间接排序-ref_argsort) · [源码](exam.h#L815) · `GROUP:argsort`
-  - [线性查找与计数](#线性查找与计数-ref_linear) · [源码](exam.h#L848) · `GROUP:linear`
-  - [有序数组查找](#有序数组查找-ref_search) · [源码](exam.h#L892) · `GROUP:search`
+  - [数组排序](#数组排序-ref_sort) · [源码](exam.h#L715) · `GROUP:sort`
+  - [冒泡排序与去重](#冒泡排序与去重-ref_unique) · [源码](exam.h#L778) · `GROUP:unique`
+  - [间接排序](#间接排序-ref_argsort) · [源码](exam.h#L878) · `GROUP:argsort`
+  - [线性查找与计数](#线性查找与计数-ref_linear) · [源码](exam.h#L971) · `GROUP:linear`
+  - [有序数组查找](#有序数组查找-ref_search) · [源码](exam.h#L1200) · `GROUP:search`
 - **[数组区间与序列](#数组区间与序列-cat_array_range)**
-  - [连续子段与序列](#连续子段与序列-ref_sequence) · [源码](exam.h#L976) · `GROUP:sequence`
-  - [前缀和](#前缀和-ref_prefix) · [源码](exam.h#L1021) · `GROUP:prefix`
-  - [差分数组](#差分数组-ref_difference) · [源码](exam.h#L1036) · `GROUP:difference`
+  - [连续子段与序列](#连续子段与序列-ref_sequence) · [源码](exam.h#L1947) · `GROUP:sequence`
+  - [前缀和](#前缀和-ref_prefix) · [源码](exam.h#L2071) · `GROUP:prefix`
+  - [差分数组](#差分数组-ref_difference) · [源码](exam.h#L2109) · `GROUP:difference`
 - **[字符串操作](#字符串操作-cat_string)**
-  - [字符串基础操作](#字符串基础操作-ref_strings) · [源码](exam.h#L1068) · `GROUP:strings`
-  - [字符串编辑](#字符串编辑-ref_stringedit) · [源码](exam.h#L1154) · `GROUP:stringedit`
-  - [字符串拆分与连接](#字符串拆分与连接-ref_split) · [源码](exam.h#L1229) · `GROUP:split`
+  - [字符串基础操作](#字符串基础操作-ref_strings) · [源码](exam.h#L2179) · `GROUP:strings`
+  - [字符串编辑](#字符串编辑-ref_stringedit) · [源码](exam.h#L2265) · `GROUP:stringedit`
+  - [字符串拆分与连接](#字符串拆分与连接-ref_split) · [源码](exam.h#L2340) · `GROUP:split`
 - **[整数与数位](#整数与数位-cat_integer_math)**
-  - [整数运算](#整数运算-ref_integer) · [源码](exam.h#L1310) · `GROUP:integer`
-  - [埃氏筛](#埃氏筛-ref_sieve) · [源码](exam.h#L1389) · `GROUP:sieve`
-  - [位运算](#位运算-ref_bits) · [源码](exam.h#L1404) · `GROUP:bits`
-  - [进制转换与数位](#进制转换与数位-ref_base) · [源码](exam.h#L1455) · `GROUP:base`
+  - [整数运算](#整数运算-ref_integer) · [源码](exam.h#L2421) · `GROUP:integer`
+  - [埃氏筛](#埃氏筛-ref_sieve) · [源码](exam.h#L2500) · `GROUP:sieve`
+  - [位运算](#位运算-ref_bits) · [源码](exam.h#L2515) · `GROUP:bits`
+  - [进制转换与数位](#进制转换与数位-ref_base) · [源码](exam.h#L2566) · `GROUP:base`
 - **[数值与高精度](#数值与高精度-cat_numeric_math)**
-  - [数值计算](#数值计算-ref_numeric) · [源码](exam.h#L1576) · `GROUP:numeric`
-  - [复数运算](#复数运算-ref_complex) · [源码](exam.h#L1647) · `GROUP:complex`
-  - [高精度整数](#高精度整数-ref_bigint) · [源码](exam.h#L1689) · `GROUP:bigint`
+  - [数值计算](#数值计算-ref_numeric) · [源码](exam.h#L2687) · `GROUP:numeric`
+  - [复数运算](#复数运算-ref_complex) · [源码](exam.h#L2758) · `GROUP:complex`
+  - [高精度整数](#高精度整数-ref_bigint) · [源码](exam.h#L2800) · `GROUP:bigint`
 - **[日期与时刻](#日期与时刻-cat_calendar)**
-  - [日期计算](#日期计算-ref_date) · [源码](exam.h#L1990) · `GROUP:date`
-  - [时刻计算](#时刻计算-ref_time) · [源码](exam.h#L2081) · `GROUP:time`
+  - [日期计算](#日期计算-ref_date) · [源码](exam.h#L3101) · `GROUP:date`
+  - [时刻计算](#时刻计算-ref_time) · [源码](exam.h#L3192) · `GROUP:time`
 - **[枚举、结构体与算法框架](#枚举结构体与算法框架-cat_algorithm)**
-  - [排列与组合迭代](#排列与组合迭代-ref_enumeration) · [源码](exam.h#L2146) · `GROUP:enumeration`
+  - [排列与组合迭代](#排列与组合迭代-ref_enumeration) · [源码](exam.h#L3257) · `GROUP:enumeration`
   - [结构体排序与查找框架](#结构体排序与查找框架-ref_records) · [可复制框架](#结构体排序与查找框架源码-frame_records)
   - [算法框架：全排列](#算法框架全排列-ref_dfs) · [可复制框架](#算法框架全排列源码-frame_dfs)
   - [算法框架：地图最短路](#算法框架地图最短路-ref_bfs) · [可复制框架](#算法框架地图最短路源码-frame_bfs)
+
+- **[映射与数据结构](#映射与数据结构-cat_map)**
+  - [Map 使用方法与选型](#map-使用方法与选型)
+  - [整数 Map](#整数-map-ref_map_int) · [源码](exam.h#L3331) · `GROUP:map_int`
+  - [长整数 Map](#长整数-map-ref_map_ll) · [源码](exam.h#L3366) · `GROUP:map_ll`
+  - [无符号整数 Map](#无符号整数-map-ref_map_uint) · [源码](exam.h#L3401) · `GROUP:map_uint`
+  - [无符号长整数 Map](#无符号长整数-map-ref_map_ull) · [源码](exam.h#L3436) · `GROUP:map_ull`
+  - [浮点 Map](#浮点-map-ref_map_double) · [源码](exam.h#L3471) · `GROUP:map_double`
+  - [字符 Map](#字符-map-ref_map_char) · [源码](exam.h#L3511) · `GROUP:map_char`
+  - [字符串 Map](#字符串-map-ref_map_string) · [源码](exam.h#L3534) · `GROUP:map_string`
 
 ## 快速开始
 
@@ -105,6 +115,7 @@ int main(void) {
 
 ## 使用约定
 
+- 命名：操作在前，类型在后；`last` 表示末次，`sorted` 要求升序，`range` 表示左闭右开区间，顺序固定为操作、last、sorted、range、类型。无 sorted 不要求有序。旧 `linear_search_ints` 改为 `find_ints`，旧 `binary_search_*` 改为 `find_sorted_*`，不保留同义包装。
 - C99；下标从 0 开始，`n` 为有效元素数量，`capacity` 为目标元素容量（字符串包含结尾 `\0`）；区间通常为左闭右开 `[begin, end)`，具体以条目为准。空数组行为见条目。
 - `int`、`long long`、`double` 的变体采用相同的操作含义；仅有的变体以完整签名为准。整数计算及中间结果须在适用类型范围内，浮点算法按条目保证有限输入。
 - 数值读取遵循 `scanf`；调用者保证格式和可表示范围。`read_line` 跳过前导空白（包括空行及行首缩进）；保留当前行原样用 `read_rest`，读取原始字符用 `read_char_raw`。`try_read_*` 的正常 EOF 为 `false`，输入错误仍可能终止程序。
@@ -602,7 +613,7 @@ int n = range_ints(a, 1, 6, 2, 10);
 
 #### 数组填充与复制 (ref_fill)
 
-[头文件源码](exam.h#L321) · 搜索标记：`GROUP:fill`
+[头文件源码](exam.h#L335) · 搜索标记：`GROUP:fill`
 
 capacity 为目标数组元素容量；源数组至少有 n 个有效元素。复制支持重叠。
 
@@ -662,7 +673,7 @@ copy_ints(b, a, 3, 3);
 
 #### 交换与反转 (ref_reverse)
 
-[头文件源码](exam.h#L352) · 搜索标记：`GROUP:reverse`
+[头文件源码](exam.h#L366) · 搜索标记：`GROUP:reverse`
 
 **使用要点**：`swap_ints` 交换两个有效下标；`reverse_*` 原地反转前 n 项。
 
@@ -675,7 +686,11 @@ void swap_ints(int *array, int i, int j);
 void reverse_ints(int *array, int n);
 void reverse_lls(long long *a,int n);
 void reverse_doubles(double *a,int n);
+void swap_lls(long long *a, int i, int j);
+void swap_doubles(double *a, int i, int j);
 ```
+
+交换支持 int、long long、double，原地修改。
 
 **调用示例**（在 `main` 中使用）
 
@@ -695,7 +710,7 @@ reverse_ints(a, 3);
 
 #### 数组求和 (ref_sum)
 
-[头文件源码](exam.h#L383) · 搜索标记：`GROUP:sum`
+[头文件源码](exam.h#L407) · 搜索标记：`GROUP:sum`
 
 整数版本返回 long long；累加过程不得溢出。浮点输入必须有限。空数组返回 0。
 
@@ -722,7 +737,7 @@ long long s = sum_ints(a, 3);
 
 #### 数组极值与下标 (ref_extreme)
 
-[头文件源码](exam.h#L418) · 搜索标记：`GROUP:extreme`
+[头文件源码](exam.h#L442) · 搜索标记：`GROUP:extreme`
 
 非空数组；浮点输入必须有限。argmin/argmax 返回首次出现的下标。
 
@@ -790,7 +805,7 @@ int p = argmax_ints(a, 3);
 
 #### 均值、方差与标准差 (ref_statistics)
 
-[头文件源码](exam.h#L519) · 搜索标记：`GROUP:statistics`
+[头文件源码](exam.h#L543) · 搜索标记：`GROUP:statistics`
 
 非空数组；方差为总体方差（除以 n），标准差为方差平方根。浮点输入有限。
 
@@ -854,7 +869,7 @@ double s = stddev_ints(a, 3);
 
 #### 中位数 (ref_median)
 
-[头文件源码](exam.h#L594) · 搜索标记：`GROUP:median`
+[头文件源码](exam.h#L618) · 搜索标记：`GROUP:median`
 
 非空数组；复制后排序，不修改原数组，分配失败终止。浮点输入有限。
 
@@ -864,7 +879,12 @@ double s = stddev_ints(a, 3);
 double median_ints(const int *a, int n);
 double median_lls(const long long *a, int n);
 double median_doubles(const double *a, int n);
+double median_sorted_ints(const int *a, int n);
+double median_sorted_lls(const long long *a, int n);
+double median_sorted_doubles(const double *a, int n);
 ```
+
+普通中位数复制并排序（通常 O(n log n)，额外 O(n) 空间）；`median_sorted_*` 要求非空升序数组、有限浮点，直接读取中间元素，O(1) 时间和空间，不需要复制数组。
 
 **调用示例**（在 `main` 中使用）
 
@@ -875,13 +895,20 @@ double m = median_ints(a, 3);
 
 示例采用 int 版本；long long 与 double 按完整签名使用同类接口。
 
+**有序版本示例**
+
+```c
+int a[] = {1, 2, 3, 4};
+double m = median_sorted_ints(a, 4);
+```
+
 **相关操作**：[数组排序](#数组排序-ref_sort) · [均值、方差与标准差](#均值方差与标准差-ref_statistics)
 
 [返回目录](#目录) · [返回本类](#数组统计-cat_array_stats)
 
 #### 频数统计 (ref_frequency)
 
-[头文件源码](exam.h#L658) · 搜索标记：`GROUP:frequency`
+[头文件源码](exam.h#L697) · 搜索标记：`GROUP:frequency`
 
 **使用要点**：`values` 为输入，`frequency` 为写入的计数数组，`max_value` 为允许的最大值，`capacity` 为计数数组容量。
 
@@ -908,7 +935,7 @@ frequency_ints(a, 3, f, 100, 101);
 
 #### 数组排序 (ref_sort)
 
-[头文件源码](exam.h#L676) · 搜索标记：`GROUP:sort`
+[头文件源码](exam.h#L715) · 搜索标记：`GROUP:sort`
 
 **使用要点**：使用时按升序或降序选择相应函数；提取时把对应比较器的完整定义放在排序函数前。
 
@@ -940,7 +967,7 @@ sort_ints(a, 3);
 
 #### 冒泡排序与去重 (ref_unique)
 
-[头文件源码](exam.h#L739) · 搜索标记：`GROUP:unique`
+[头文件源码](exam.h#L778) · 搜索标记：`GROUP:unique`
 
 **使用要点**：去重后使用返回值更新有效长度；`unique_sorted_*` 只合并相邻重复元素，需先排序；普通 `unique_*` 不要求排序。
 
@@ -956,7 +983,11 @@ int unique_sorted_lls(long long *a, int n);
 int unique_lls(long long *a, int n);
 int unique_sorted_doubles(double *a, int n);
 int unique_doubles(double *a, int n);
+void bubble_sort_lls(long long *a, int n);
+void bubble_sort_doubles(double *a, int n);
 ```
+
+冒泡排序的三种类型均为升序，最坏 O(n²)；浮点必须不含 NaN。普通去重保留首次出现顺序，O(n²)；有序去重 O(n)。
 
 **调用示例**（在 `main` 中使用）
 
@@ -974,7 +1005,7 @@ int n = unique_sorted_ints(a, 3);
 
 #### 间接排序 (ref_argsort)
 
-[头文件源码](exam.h#L815) · 搜索标记：`GROUP:argsort`
+[头文件源码](exam.h#L878) · 搜索标记：`GROUP:argsort`
 
 **使用要点**：`order` 是输出下标数组，不是排序后的值；可通过 `a[order[i]]` 访问排序结果。
 
@@ -999,32 +1030,99 @@ argsort_ints(a, 4, order, 4);
 
 #### 线性查找与计数 (ref_linear)
 
-[头文件源码](exam.h#L848) · 搜索标记：`GROUP:linear`
+[头文件源码](exam.h#L971) · 搜索标记：`GROUP:linear`
 
-**使用要点**：`key` 是目标值，find/linear_search 返回下标，count 返回匹配元素数。
+不要求数组有序，也不改变数组。`key` 为待匹配的值；`n` 为有效长度，`begin`、`end` 为左闭右开区间，调用者保证 `0 <= begin <= end <= n`。首次/末次查找返回原数组下标，不存在返回 -1；计数返回匹配数量，空区间返回 0。浮点采用精确比较。
 
-查找返回首次出现的下标，不存在返回 -1；count 返回出现次数。浮点为精确比较。
+时间复杂度 O(n) 或 O(end-begin)，额外空间 O(1)。查找无需先排序，适合一次查询、动态数据及需要原始位置的题目。
+
+##### 首次与末次查找
+
+首次从左向右，末次从右向左。
 
 **函数接口**
 
 ```c
-int linear_search_ints(const int *a, int n, int key);
 int find_ints(const int *a, int n, int key);
-int count_ints(const int *a, int n, int key);
-int find_lls(const long long *a,int n,long long key);
-int count_lls(const long long *a, int n, long long key);
-int find_doubles(const double *a,int n,double key);
-int count_doubles(const double *a, int n, double key);
+int find_lls(const long long *a, int n, long long key);
+int find_doubles(const double *a, int n, double key);
+int find_uints(const unsigned int *a, int n, unsigned int key);
+int find_ulls(const unsigned long long *a, int n, unsigned long long key);
+int find_chars(const char *a, int n, char key);
+int find_last_ints(const int *a, int n, int key);
+int find_last_lls(const long long *a, int n, long long key);
+int find_last_doubles(const double *a, int n, double key);
+int find_last_uints(const unsigned int *a, int n, unsigned int key);
+int find_last_ulls(const unsigned long long *a, int n, unsigned long long key);
+int find_last_chars(const char *a, int n, char key);
 ```
 
-**调用示例**（在 `main` 中使用）
+**调用示例**
 
 ```c
-int a[] = {2, 3, 3};
-int p = find_ints(a, 3, 3);
+int a[] = {3, 1, 3, 5};
+int first = find_ints(a, 4, 3);
+int last = find_last_ints(a, 4, 3);
 ```
 
-示例采用 int 版本；long long 与 double 按完整签名使用同类接口。
+##### 区间查找
+
+直接返回原数组下标。查找第二次出现时从首次位置加一开始。
+
+**函数接口**
+
+```c
+int find_range_ints(const int *a, int begin, int end, int key);
+int find_range_lls(const long long *a, int begin, int end, long long key);
+int find_range_doubles(const double *a, int begin, int end, double key);
+int find_range_uints(const unsigned int *a, int begin, int end, unsigned int key);
+int find_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key);
+int find_range_chars(const char *a, int begin, int end, char key);
+int find_last_range_ints(const int *a, int begin, int end, int key);
+int find_last_range_lls(const long long *a, int begin, int end, long long key);
+int find_last_range_doubles(const double *a, int begin, int end, double key);
+int find_last_range_uints(const unsigned int *a, int begin, int end, unsigned int key);
+int find_last_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key);
+int find_last_range_chars(const char *a, int begin, int end, char key);
+```
+
+**调用示例**
+
+```c
+int a[] = {3, 1, 3, 5};
+int first = find_ints(a, 4, 3);
+int second = first == -1 ? -1 : find_range_ints(a, first + 1, 4, 3);
+int last = find_last_range_ints(a, 1, 4, 3);
+```
+
+##### 出现次数
+
+无需排序；如果已经有序，可改用 `count_sorted_*`。
+
+**函数接口**
+
+```c
+int count_ints(const int *a, int n, int key);
+int count_lls(const long long *a, int n, long long key);
+int count_doubles(const double *a, int n, double key);
+int count_uints(const unsigned int *a, int n, unsigned int key);
+int count_ulls(const unsigned long long *a, int n, unsigned long long key);
+int count_chars(const char *a, int n, char key);
+int count_range_ints(const int *a, int begin, int end, int key);
+int count_range_lls(const long long *a, int begin, int end, long long key);
+int count_range_doubles(const double *a, int begin, int end, double key);
+int count_range_uints(const unsigned int *a, int begin, int end, unsigned int key);
+int count_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key);
+int count_range_chars(const char *a, int begin, int end, char key);
+```
+
+**调用示例**
+
+```c
+int a[] = {3, 1, 3, 5};
+int total = count_ints(a, 4, 3);
+int part = count_range_ints(a, 1, 4, 3);
+```
 
 **相关操作**：[有序数组查找](#有序数组查找-ref_search) · [频数统计](#频数统计-ref_frequency)
 
@@ -1032,15 +1130,13 @@ int p = find_ints(a, 3, 3);
 
 #### 有序数组查找 (ref_search)
 
-[头文件源码](exam.h#L892) · 搜索标记：`GROUP:search`
+[头文件源码](exam.h#L1200) · 搜索标记：`GROUP:search`
 
-升序数组；lower 返回首个 >= key 的位置，upper 返回首个 > key 的位置，不存在返回 n。binary 返回首次匹配或 -1。浮点比较为精确比较，不含 NaN。
+要求数组或指定区间已升序排列；浮点键与元素必须不含 NaN，精确比较。不会自动排序。`n` 为有效元素数量；`begin`、`end` 为左闭右开范围，调用者保证合法。所有位置均为原数组下标。查询 O(log n) 或 O(log(end-begin))，空区间 O(1)，额外空间 O(1)。
 
-**使用要点**：`key` 为目标值。查找前须保证升序，区间上下界可组合得到相等元素的范围。
+##### 上下界
 
-##### 二分边界
-
-lower_bound 返回首个不小于 key 的下标，upper_bound 返回首个大于 key 的下标。
+lower 返回首个不小于 key 的下标，upper 返回首个大于 key 的下标；没有满足条件的元素时返回 n（区间版本返回 end）。两者之间的 `[l,r)` 即相等元素范围。
 
 **函数接口**
 
@@ -1048,18 +1144,30 @@ lower_bound 返回首个不小于 key 的下标，upper_bound 返回首个大于
 int lower_bound_ints(const int *a, int n, int key);
 int lower_bound_lls(const long long *a, int n, long long key);
 int lower_bound_doubles(const double *a, int n, double key);
+int lower_bound_uints(const unsigned int *a, int n, unsigned int key);
+int lower_bound_ulls(const unsigned long long *a, int n, unsigned long long key);
+int lower_bound_chars(const char *a, int n, char key);
 int upper_bound_ints(const int *a, int n, int key);
 int upper_bound_lls(const long long *a, int n, long long key);
 int upper_bound_doubles(const double *a, int n, double key);
+int upper_bound_uints(const unsigned int *a, int n, unsigned int key);
+int upper_bound_ulls(const unsigned long long *a, int n, unsigned long long key);
+int upper_bound_chars(const char *a, int n, char key);
+int lower_bound_range_ints(const int *a, int begin, int end, int key);
+int lower_bound_range_lls(const long long *a, int begin, int end, long long key);
+int lower_bound_range_doubles(const double *a, int begin, int end, double key);
+int lower_bound_range_uints(const unsigned int *a, int begin, int end, unsigned int key);
+int lower_bound_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key);
+int lower_bound_range_chars(const char *a, int begin, int end, char key);
+int upper_bound_range_ints(const int *a, int begin, int end, int key);
+int upper_bound_range_lls(const long long *a, int begin, int end, long long key);
+int upper_bound_range_doubles(const double *a, int begin, int end, double key);
+int upper_bound_range_uints(const unsigned int *a, int begin, int end, unsigned int key);
+int upper_bound_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key);
+int upper_bound_range_chars(const char *a, int begin, int end, char key);
 ```
 
-**返回值**：不存在时返回 n；[l,r) 为匹配范围。
-
-**使用条件**：升序数组；浮点不含 NaN。
-
-**复杂度**：O(log n)
-
-**调用示例**（在 `main` 中使用）
+**调用示例**
 
 ```c
 int a[] = {1, 3, 3, 5};
@@ -1067,34 +1175,93 @@ int l = lower_bound_ints(a, 4, 3);
 int r = upper_bound_ints(a, 4, 3);
 ```
 
-示例采用 int 版本；long long 与 double 按完整签名使用同类接口。
+##### 有序首次与末次查找
 
-##### 二分查找
-
-返回 key 首次出现的位置。
+返回首次或末次匹配的位置，不存在返回 -1。
 
 **函数接口**
 
 ```c
-int binary_search_ints(const int *a, int n, int key);
-int binary_search_lls(const long long *a, int n, long long key);
-int binary_search_doubles(const double *a, int n, double key);
+int find_sorted_ints(const int *a, int n, int key);
+int find_sorted_lls(const long long *a, int n, long long key);
+int find_sorted_doubles(const double *a, int n, double key);
+int find_sorted_uints(const unsigned int *a, int n, unsigned int key);
+int find_sorted_ulls(const unsigned long long *a, int n, unsigned long long key);
+int find_sorted_chars(const char *a, int n, char key);
+int find_last_sorted_ints(const int *a, int n, int key);
+int find_last_sorted_lls(const long long *a, int n, long long key);
+int find_last_sorted_doubles(const double *a, int n, double key);
+int find_last_sorted_uints(const unsigned int *a, int n, unsigned int key);
+int find_last_sorted_ulls(const unsigned long long *a, int n, unsigned long long key);
+int find_last_sorted_chars(const char *a, int n, char key);
 ```
 
-**返回值**：首次匹配下标，不存在返回 -1。
-
-**使用条件**：升序数组；浮点为精确比较。
-
-**复杂度**：O(log n)
-
-**调用示例**（在 `main` 中使用）
+**调用示例**
 
 ```c
 int a[] = {1, 3, 3, 5};
-int p = binary_search_ints(a, 4, 3);
+int first = find_sorted_ints(a, 4, 3);
+int last = find_last_sorted_ints(a, 4, 3);
 ```
 
-示例采用 int 版本；long long 与 double 按完整签名使用同类接口。
+##### 有序区间查找
+
+在指定区间二分查找，返回原数组下标。
+
+**函数接口**
+
+```c
+int find_sorted_range_ints(const int *a, int begin, int end, int key);
+int find_sorted_range_lls(const long long *a, int begin, int end, long long key);
+int find_sorted_range_doubles(const double *a, int begin, int end, double key);
+int find_sorted_range_uints(const unsigned int *a, int begin, int end, unsigned int key);
+int find_sorted_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key);
+int find_sorted_range_chars(const char *a, int begin, int end, char key);
+int find_last_sorted_range_ints(const int *a, int begin, int end, int key);
+int find_last_sorted_range_lls(const long long *a, int begin, int end, long long key);
+int find_last_sorted_range_doubles(const double *a, int begin, int end, double key);
+int find_last_sorted_range_uints(const unsigned int *a, int begin, int end, unsigned int key);
+int find_last_sorted_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key);
+int find_last_sorted_range_chars(const char *a, int begin, int end, char key);
+```
+
+**调用示例**
+
+```c
+int a[] = {1, 3, 3, 5};
+int pos = find_sorted_range_ints(a, 2, 4, 3);
+```
+
+##### 有序出现次数
+
+使用两次二分获得出现次数，不遍历匹配元素；不存在或空区间返回 0。
+
+**函数接口**
+
+```c
+int count_sorted_ints(const int *a, int n, int key);
+int count_sorted_lls(const long long *a, int n, long long key);
+int count_sorted_doubles(const double *a, int n, double key);
+int count_sorted_uints(const unsigned int *a, int n, unsigned int key);
+int count_sorted_ulls(const unsigned long long *a, int n, unsigned long long key);
+int count_sorted_chars(const char *a, int n, char key);
+int count_sorted_range_ints(const int *a, int begin, int end, int key);
+int count_sorted_range_lls(const long long *a, int begin, int end, long long key);
+int count_sorted_range_doubles(const double *a, int begin, int end, double key);
+int count_sorted_range_uints(const unsigned int *a, int begin, int end, unsigned int key);
+int count_sorted_range_ulls(const unsigned long long *a, int begin, int end, unsigned long long key);
+int count_sorted_range_chars(const char *a, int begin, int end, char key);
+```
+
+**调用示例**
+
+```c
+int a[] = {1, 3, 3, 5};
+int total = count_sorted_ints(a, 4, 3);
+int part = count_sorted_range_ints(a, 2, 4, 3);
+```
+
+**选择方法**：仅一次无序查询用线性查找；多次查询且可改变顺序时，可先排序；需要原始位置时不应直接排序。
 
 **相关操作**：[数组排序](#数组排序-ref_sort) · [线性查找与计数](#线性查找与计数-ref_linear)
 
@@ -1104,7 +1271,7 @@ int p = binary_search_ints(a, 4, 3);
 
 #### 连续子段与序列 (ref_sequence)
 
-[头文件源码](exam.h#L976) · 搜索标记：`GROUP:sequence`
+[头文件源码](exam.h#L1947) · 搜索标记：`GROUP:sequence`
 
 **使用要点**：`max_subarray_sum_ints` 返回最大连续子段和；两个 longest 函数返回长度；`max_forward_diff_ints` 返回满足 i<j 的最大差值。
 
@@ -1117,7 +1284,16 @@ long long max_subarray_sum_ints(const int *a, int n);
 int longest_equal_run_ints(const int *a, int n);
 int longest_plus_one_run_ints(const int *a, int n);
 long long max_forward_diff_ints(const int *a, int n);
+long long max_subarray_sum_lls(const long long *a, int n);
+double max_subarray_sum_doubles(const double *a, int n);
+int longest_equal_run_lls(const long long *a, int n);
+int longest_equal_run_doubles(const double *a, int n);
+int longest_plus_one_run_lls(const long long *a, int n);
+long long max_forward_diff_lls(const long long *a, int n);
+double max_forward_diff_doubles(const double *a, int n);
 ```
+
+整数中间结果必须可表示于 long long；浮点输入及计算结果应有限，按精确相等判断连续段。连续递增 1 仅提供整数版本。各算法 O(n)，额外 O(1) 空间。
 
 **调用示例**（在 `main` 中使用）
 
@@ -1132,7 +1308,7 @@ long long best = max_subarray_sum_ints(a, 4);
 
 #### 前缀和 (ref_prefix)
 
-[头文件源码](exam.h#L1021) · 搜索标记：`GROUP:prefix`
+[头文件源码](exam.h#L2071) · 搜索标记：`GROUP:prefix`
 
 **使用要点**：`prefix` 为 long long 缓冲区，容量至少 n+1。先建表，再按 `[begin,end)` 查询。
 
@@ -1160,7 +1336,7 @@ long long s = prefix_range_sum(p, 1, 3);
 
 #### 差分数组 (ref_difference)
 
-[头文件源码](exam.h#L1036) · 搜索标记：`GROUP:difference`
+[头文件源码](exam.h#L2109) · 搜索标记：`GROUP:difference`
 
 **使用要点**：`difference` 存放差分，`delta` 是区间增量；所有修改完成后用 `diff_to_lls` 恢复数组。
 
@@ -1192,7 +1368,7 @@ diff_to_lls(d, 3, b, 3);
 
 #### 字符串基础操作 (ref_strings)
 
-[头文件源码](exam.h#L1068) · 搜索标记：`GROUP:strings`
+[头文件源码](exam.h#L2179) · 搜索标记：`GROUP:strings`
 
 **使用要点**：修改字符串的接口要求可写 NUL 结尾缓冲区；只读接口可接收字符串常量。`needle` 是非空子串，`overlapping` 控制重叠匹配。`str_unique_chars` 返回去重后的长度。
 
@@ -1227,7 +1403,7 @@ str_lower(s);
 
 #### 字符串编辑 (ref_stringedit)
 
-[头文件源码](exam.h#L1154) · 搜索标记：`GROUP:stringedit`
+[头文件源码](exam.h#L2265) · 搜索标记：`GROUP:stringedit`
 
 **使用要点**：`pos` 为从 0 起的修改位置，`count` 为删除长度；replace/remove 类函数返回实际处理的次数。`capacity` 为目标缓冲区容量。
 
@@ -1256,7 +1432,7 @@ str_insert(s, 1, "XY", 100);
 
 #### 字符串拆分与连接 (ref_split)
 
-[头文件源码](exam.h#L1229) · 搜索标记：`GROUP:split`
+[头文件源码](exam.h#L2340) · 搜索标记：`GROUP:split`
 
 **使用要点**：`rows`/`row_capacity` 为二维字符数组的行数，`width` 为每行容量；用 `(char *)rows` 或 `(const char *)rows` 传入。拆分返回写入行数，连接的 `n` 为有效行数。
 
@@ -1286,7 +1462,7 @@ str_join((const char *)rows, n, 10, 20, "-", s, 100);
 
 #### 整数运算 (ref_integer)
 
-[头文件源码](exam.h#L1310) · 搜索标记：`GROUP:integer`
+[头文件源码](exam.h#L2421) · 搜索标记：`GROUP:integer`
 
 gcd/lcm 支持负数；普通幂中间乘积须可表示；阶乘 n 为 0..20。模快速幂保留防中间乘积溢出的算法。
 
@@ -1374,7 +1550,7 @@ long long x = mod_pow(2, 10, 1000);
 
 #### 埃氏筛 (ref_sieve)
 
-[头文件源码](exam.h#L1389) · 搜索标记：`GROUP:sieve`
+[头文件源码](exam.h#L2500) · 搜索标记：`GROUP:sieve`
 
 **使用要点**：`flags[i]` 表示 i 是否为质数（0/非零）；查阅范围为 0 到 limit（含）。
 
@@ -1399,7 +1575,7 @@ sieve_primes(flags, 100, 101);
 
 #### 位运算 (ref_bits)
 
-[头文件源码](exam.h#L1404) · 搜索标记：`GROUP:bits`
+[头文件源码](exam.h#L2515) · 搜索标记：`GROUP:bits`
 
 **使用要点**：`bit` 为从最低位起的位下标；set/clear/toggle/rotate 返回修改后的数，不原地修改参数。
 
@@ -1431,7 +1607,7 @@ unsigned long long x = bit_set(0, 3);
 
 #### 进制转换与数位 (ref_base)
 
-[头文件源码](exam.h#L1455) · 搜索标记：`GROUP:base`
+[头文件源码](exam.h#L2566) · 搜索标记：`GROUP:base`
 
 **使用要点**：`base` 为进制；`position` 从最低位开始。`out` 为结果缓冲区，`capacity` 为容量。
 
@@ -1465,7 +1641,7 @@ int_to_base(-255, 16, s, 70);
 
 #### 数值计算 (ref_numeric)
 
-[头文件源码](exam.h#L1576) · 搜索标记：`GROUP:numeric`
+[头文件源码](exam.h#L2687) · 搜索标记：`GROUP:numeric`
 
 浮点比较支持绝对和相对误差；round_digits 保留 -15..15 位；求根要求连续函数与异号端点；first_true 在左闭右开区间查找单调判定首次为真。多项式系数从常数项起，中间整数运算须可表示。
 
@@ -1570,7 +1746,7 @@ long long y = poly_eval_lls(a, 3, 2);
 
 #### 复数运算 (ref_complex)
 
-[头文件源码](exam.h#L1647) · 搜索标记：`GROUP:complex`
+[头文件源码](exam.h#L2758) · 搜索标记：`GROUP:complex`
 
 **使用要点**：先复制 `Complex` 类型及所用运算；`complex_print` 另外需要 `print_double`，不使用输出时不要复制它。
 
@@ -1601,7 +1777,7 @@ Complex b = complex_mul(a, a);
 
 #### 高精度整数 (ref_bigint)
 
-[头文件源码](exam.h#L1689) · 搜索标记：`GROUP:bigint`
+[头文件源码](exam.h#L2800) · 搜索标记：`GROUP:bigint`
 
 带符号十进制，EXAM_BIGINT_CAP 为最大位数；运算容量不足终止。先初始化；支持输出与输入别名，divmod 的商与余数必须不同，除数非零；商向零截断。读取功能依赖字符串输入板子的 read_word。 零的 sign=0、len=1；d 从低位起存储，每位 0..9。
 
@@ -1789,7 +1965,7 @@ bigint_print(&a, "\n");
 
 #### 日期计算 (ref_date)
 
-[头文件源码](exam.h#L1990) · 搜索标记：`GROUP:date`
+[头文件源码](exam.h#L3101) · 搜索标记：`GROUP:date`
 
 公历 1..9999 年；序号从 0001-01-01 的 0 开始。date_diff 为 b-a，打印支持 %Y %m %d、%-Y %-m %-d 和 %%；read 依赖模板。
 
@@ -1868,7 +2044,7 @@ date_print(d, "%Y-%m-%d", "\n");
 
 #### 时刻计算 (ref_time)
 
-[头文件源码](exam.h#L2081) · 搜索标记：`GROUP:time`
+[头文件源码](exam.h#L3192) · 搜索标记：`GROUP:time`
 
 24 小时制；加秒按日循环，diff 为 b-a，不自动跨日。打印支持 %H %M %S、%-H %-M %-S 和 %%；read 依赖模板。
 
@@ -1946,7 +2122,7 @@ time_print(t, "%H:%M:%S", "\n");
 
 #### 排列与组合迭代 (ref_enumeration)
 
-[头文件源码](exam.h#L2146) · 搜索标记：`GROUP:enumeration`
+[头文件源码](exam.h#L3257) · 搜索标记：`GROUP:enumeration`
 
 **使用要点**：`n` 为候选数，`r` 为选取数；构造迭代器后用 `while (combination_next(&it))` 或 `while (permutation_next(&it))`，读取 `it.indices[0..r-1]`。需要复制对应类型及 `EXAM_ENUM_CAP`。
 
@@ -2143,6 +2319,241 @@ int bfs(int a[100][100], int n, int m, Point start, Point goal) {
 **相关操作**：[算法框架：全排列](#算法框架全排列-ref_dfs)
 
 [返回目录](#目录) · [返回本类](#枚举结构体与算法框架-cat_algorithm)
+
+### 映射与数据结构 (cat_map)
+
+#### Map 使用方法与选型
+
+Map 将键映射为从 0 开始的连续整数 ID，按首次插入顺序分配。不是任意 value 容器：使用 ID 作为外部数组下标即可存储任意类型数据。
+
+| 需求 | 建议 |
+| --- | --- |
+| 小整数值域、字符计数 | 直接用数组下标 |
+| 极少量任意键 | 线性查找普通数组 |
+| 所有键预先已知，且希望按值排序 | 排序、去重、二分查找（离散化） |
+| 大量未知键、边读边插入 | Map |
+
+**共同接口约定**：`find` 不插入，缺失返回 -1；`get_or_add` 返回已有 ID 或新建 ID；`m.keys[id]` 反查键（只读），`m.size` 为不同键数量。禁止直接修改 keys、slots 或 size。`{0}` 初始化，`memset(&m, 0, sizeof(m))` 清空，清空后旧 ID 失效。无删除、扩容或动态分配。容量满后已有键仍可查询，插入新键终止。建议大容量对象声明为 `static`，外部数据数组容量至少等于 Map 的键容量。
+
+除字符外各组 `*_MAP_CAP` 默认为 10000，`*_MAP_SLOTS` 自动取 2 * CAP + 1，容量可修改但必须为正且槽数不溢出 int。平均查找与插入 O(1)，最坏 O(n)；字符串还需计入键长度。字符采用直接寻址 O(1)。反查 O(1)。每种 Map 独立复制：复制对应 `GROUP:map_*` 整组（包括宏、类型和辅助函数），无需其他 Map 或自定义依赖。
+
+**统计单词频数**
+
+```c
+static StringMap m = {0};
+static int count[STRING_MAP_CAP] = {0};
+char word[STRING_MAP_WIDTH];
+while (try_read_word(word, sizeof(word))) {
+    int id = string_map_get_or_add(&m, word);
+    count[id]++;
+}
+for (int i = 0; i < m.size; i++) {
+    print_text(m.keys[i], " ");
+    print_int(count[i], "\n");
+}
+```
+
+**静态离散化**（不需要 Map）
+
+```c
+int a[] = {100, 5, 100, 9};
+int n = 4;
+sort_ints(a, n);
+n = unique_sorted_ints(a, n);
+int id = find_sorted_ints(a, n, 100);
+```
+
+[返回目录](#目录)
+
+#### 整数 Map (ref_map_int)
+
+[头文件源码](exam.h#L3331) · 搜索标记：`GROUP:map_int`
+
+键类型：`int`；结构体：`IntMap`。
+
+支持该整数类型的完整取值范围，包括合法的极值。
+
+**函数接口**
+
+```c
+int int_map_find(const IntMap *m, int key);
+int int_map_get_or_add(IntMap *m, int key);
+```
+
+**调用示例**
+
+```c
+static IntMap m = {0};
+int id = int_map_get_or_add(&m, 123);
+int same = int_map_find(&m, 123);
+int key = m.keys[id];
+int size = m.size;
+```
+
+[返回目录](#目录) · [返回本类](#映射与数据结构-cat_map)
+
+#### 长整数 Map (ref_map_ll)
+
+[头文件源码](exam.h#L3366) · 搜索标记：`GROUP:map_ll`
+
+键类型：`long long`；结构体：`LLMap`。
+
+支持该整数类型的完整取值范围，包括合法的极值。
+
+**函数接口**
+
+```c
+int ll_map_find(const LLMap *m, long long key);
+int ll_map_get_or_add(LLMap *m, long long key);
+```
+
+**调用示例**
+
+```c
+static LLMap m = {0};
+int id = ll_map_get_or_add(&m, 1234567890123LL);
+int same = ll_map_find(&m, 1234567890123LL);
+long long key = m.keys[id];
+int size = m.size;
+```
+
+[返回目录](#目录) · [返回本类](#映射与数据结构-cat_map)
+
+#### 无符号整数 Map (ref_map_uint)
+
+[头文件源码](exam.h#L3401) · 搜索标记：`GROUP:map_uint`
+
+键类型：`unsigned int`；结构体：`UIntMap`。
+
+支持该整数类型的完整取值范围，包括合法的极值。
+
+**函数接口**
+
+```c
+int uint_map_find(const UIntMap *m, unsigned int key);
+int uint_map_get_or_add(UIntMap *m, unsigned int key);
+```
+
+**调用示例**
+
+```c
+static UIntMap m = {0};
+int id = uint_map_get_or_add(&m, 123u);
+int same = uint_map_find(&m, 123u);
+unsigned int key = m.keys[id];
+int size = m.size;
+```
+
+[返回目录](#目录) · [返回本类](#映射与数据结构-cat_map)
+
+#### 无符号长整数 Map (ref_map_ull)
+
+[头文件源码](exam.h#L3436) · 搜索标记：`GROUP:map_ull`
+
+键类型：`unsigned long long`；结构体：`ULLMap`。
+
+支持该整数类型的完整取值范围，包括合法的极值。
+
+**函数接口**
+
+```c
+int ull_map_find(const ULLMap *m, unsigned long long key);
+int ull_map_get_or_add(ULLMap *m, unsigned long long key);
+```
+
+**调用示例**
+
+```c
+static ULLMap m = {0};
+int id = ull_map_get_or_add(&m, 1234567890123ULL);
+int same = ull_map_find(&m, 1234567890123ULL);
+unsigned long long key = m.keys[id];
+int size = m.size;
+```
+
+[返回目录](#目录) · [返回本类](#映射与数据结构-cat_map)
+
+#### 浮点 Map (ref_map_double)
+
+[头文件源码](exam.h#L3471) · 搜索标记：`GROUP:map_double`
+
+键类型：`double`；结构体：`DoubleMap`。
+
+仅接受有限值，正负零视为同一键；精确比较，不做近似匹配。NaN、无穷值终止。若需要按精度归类，先量化再映射。
+
+**函数接口**
+
+```c
+int double_map_find(const DoubleMap *m, double key);
+int double_map_get_or_add(DoubleMap *m, double key);
+```
+
+**调用示例**
+
+```c
+static DoubleMap m = {0};
+int id = double_map_get_or_add(&m, 1.25);
+int same = double_map_find(&m, 1.25);
+double key = m.keys[id];
+int size = m.size;
+```
+
+[返回目录](#目录) · [返回本类](#映射与数据结构-cat_map)
+
+#### 字符 Map (ref_map_char)
+
+[头文件源码](exam.h#L3511) · 搜索标记：`GROUP:map_char`
+
+键类型：`char`；结构体：`CharMap`。
+
+支持全部 unsigned char 字节值对应的 char 键（包含 NUL），通过 unsigned char 直接索引。容量固定为 UCHAR_MAX+1（通常 256）。
+
+**函数接口**
+
+```c
+int char_map_find(const CharMap *m, char key);
+int char_map_get_or_add(CharMap *m, char key);
+```
+
+**调用示例**
+
+```c
+static CharMap m = {0};
+int id = char_map_get_or_add(&m, 'a');
+int same = char_map_find(&m, 'a');
+char key = m.keys[id];
+int size = m.size;
+```
+
+[返回目录](#目录) · [返回本类](#映射与数据结构-cat_map)
+
+#### 字符串 Map (ref_map_string)
+
+[头文件源码](exam.h#L3534) · 搜索标记：`GROUP:map_string`
+
+键类型：`const char *`；结构体：`StringMap`。
+
+复制字符串内容而非保存外部指针。`STRING_MAP_WIDTH` 默认 100 字节（含 NUL），键最长 99 字节；超长键终止。可以重复使用同一个输入缓冲区。按字节区分大小写。
+
+**函数接口**
+
+```c
+int string_map_find(const StringMap *m, const char *key);
+int string_map_get_or_add(StringMap *m, const char *key);
+```
+
+**调用示例**
+
+```c
+static StringMap m = {0};
+int id = string_map_get_or_add(&m, "hello");
+int same = string_map_find(&m, "hello");
+const char *key = m.keys[id];
+int size = m.size;
+```
+
+[返回目录](#目录) · [返回本类](#映射与数据结构-cat_map)
+
 
 ---
 
